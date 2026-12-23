@@ -22,4 +22,11 @@ export const queryKeys = {
     detail: (dashboardId: string, productId: string) =>
       ["products", "detail", dashboardId, productId] as const,
   },
+  likes: {
+    /** 좋아요 도메인 전체 무효화용 루트 키 */
+    all: ["likes"] as const,
+    /** 특정 상품에 대한 사용자의 좋아요 여부. 사용자 간 캐시가 섞이지 않도록 userId를 키에 포함한다. */
+    status: (productId: string, userId: string | undefined) =>
+      ["likes", "status", productId, userId] as const,
+  },
 } as const;
