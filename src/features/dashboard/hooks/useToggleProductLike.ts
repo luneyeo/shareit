@@ -22,7 +22,7 @@ import { useAuthStore } from "@/shared/store/authStore";
 export const useToggleProductLike = (productId: string) => {
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
-  const queryKey = queryKeys.likes.status(productId, userId);
+  const queryKey = queryKeys.likes.status(productId);
 
   return useMutation({
     mutationFn: (nextLiked: boolean) => {

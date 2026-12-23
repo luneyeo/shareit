@@ -13,7 +13,7 @@ jest.mock("@/shared/api/like/unlikeProduct", () => ({ unlikeProduct: jest.fn() }
 const mockLike = jest.mocked(likeProduct);
 const mockUnlike = jest.mocked(unlikeProduct);
 
-const LIKE_KEY = queryKeys.likes.status("p1", "user-a");
+const LIKE_KEY = queryKeys.likes.status("p1");
 
 const setup = (initialLiked: boolean) => {
   // 좋아요 여부를 구독하는 useQuery가 없으므로 onSettled의 무효화는 재조회 없이 캐시 값만 남긴다.

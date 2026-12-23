@@ -25,8 +25,10 @@ export const queryKeys = {
   likes: {
     /** 좋아요 도메인 전체 무효화용 루트 키 */
     all: ["likes"] as const,
-    /** 특정 상품에 대한 사용자의 좋아요 여부. 사용자 간 캐시가 섞이지 않도록 userId를 키에 포함한다. */
-    status: (productId: string, userId: string | undefined) =>
-      ["likes", "status", productId, userId] as const,
+    /**
+     * 특정 상품에 대한 현재 사용자의 좋아요 여부.
+     * 서버 프리페치와 첫 렌더의 키를 맞추기 위해 userId를 넣지 않는다.
+     */
+    status: (productId: string) => ["likes", "status", productId] as const,
   },
 } as const;
