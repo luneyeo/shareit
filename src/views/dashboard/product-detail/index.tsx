@@ -8,12 +8,15 @@ import ConfirmDialog from "@/shared/ui/dialog/ConfirmDialog";
 import { toast } from "@/shared/ui/feedback";
 import { useProductDetail } from "@/features/dashboard/product-detail/apis/useProductDetail";
 import { useDeleteProduct } from "@/features/dashboard/hooks/useDeleteProduct";
+import { useProductLiked } from "@/features/dashboard/hooks/useProductLiked";
+import { useToggleProductLike } from "@/features/dashboard/hooks/useToggleProductLike";
 import { PRODUCT_MESSAGE } from "@/features/dashboard/constants/messages";
 import ProductComment from "@/features/dashboard/product-detail/ui/ProductComment";
 import ProductDetailSkeleton from "@/features/dashboard/product-detail/ui/ProductDetailSkeleton";
 import ProductDetailTopBar from "@/features/dashboard/product-detail/ui/ProductDetailTopBar";
 import ProductImage from "@/features/dashboard/product-detail/ui/ProductImage";
 import ProductInfo from "@/features/dashboard/product-detail/ui/ProductInfo";
+import ProductLikeButton from "@/features/dashboard/product-detail/ui/ProductLikeButton";
 import ProductMeta from "@/features/dashboard/product-detail/ui/ProductMeta";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 
@@ -21,7 +24,7 @@ import EmptyState from "@/shared/ui/empty-state/EmptyState";
  * 대시보드 내 개별 상품 상세 페이지 컴포넌트
  *
  * 상품 사진 · 브랜드/상품 정보 · 추천인/구매처 · 코멘트 영역을 쌓고,
- * 하단에 저장·좋아요 액션 푸터를 고정 배치합니다.
+ * 상품 정보 오른쪽에 좋아요 버튼을 배치합니다.
  *
  * @example
  * import { ProductPage } from '@/views/dashboard/product-detail'
@@ -34,6 +37,12 @@ export function ProductPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { data: product, isPending, isError, refetch } = useProductDetail(dashboardId, productId);
   const { mutateAsync: deleteProduct } = useDeleteProduct();
+  const { data: isLiked = false } = useProductLiked(productId);
+  const { mutate: toggleLike } = useToggleProductLike(productId);
+
+  const handleToggleLike = () => {
+    toggleLike(!isLiked, { onError: () => toast.error(PRODUCT_MESSAGE.LIKE.ERROR) });
+  };
 
   const handleBack = () => router.replace(`/dashboard/${dashboardId}`);
   const handleMore = () => setIsSheetOpen(true);
@@ -55,7 +64,6 @@ export function ProductPage() {
     try {
       await deleteProduct(productId);
       toast.success(PRODUCT_MESSAGE.DELETE.SUCCESS);
-      // 삭제된 상품 상세엔 더 머물 수 없으므로 대시보드로 돌아간다.
       router.replace(`/dashboard/${dashboardId}`);
     } catch (error) {
       console.error(error);
@@ -65,7 +73,6 @@ export function ProductPage() {
 
   return (
     <main>
-      {/* 뒤로가기는 어떤 상태에서도 가능하되, 더보기(수정)는 상품이 있을 때만 노출한다. */}
       <ProductDetailTopBar onBack={handleBack} onMore={product ? handleMore : undefined} />
 
       {isPending ? (
@@ -88,13 +95,17 @@ export function ProductPage() {
       ) : (
         <>
           <ProductImage imageUrl={product.imageUrl} prdName={product.prdName} />
-
           <div className="flex flex-col gap-4 p-4.5">
-            <ProductInfo
-              brandName={product.brandName}
-              prdName={product.prdName}
-              price={product.price}
-            />
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <ProductInfo
+                  brandName={product.brandName}
+                  prdName={product.prdName}
+                  price={product.price}
+                />
+              </div>
+              <ProductLikeButton isLiked={isLiked} onToggle={handleToggleLike} />
+            </div>
             <hr className="border-gray-200" />
             <ProductMeta recommender={product.recommender ?? "알 수 없음"} store={product.store} />
             <hr className="border-gray-200" />
