@@ -71,13 +71,11 @@ export function ProductPage() {
     }
   };
 
-  return (
-    <main>
-      <ProductDetailTopBar onBack={handleBack} onMore={product ? handleMore : undefined} />
+  const renderContent = () => {
+    if (isPending) return <ProductDetailSkeleton />;
 
-      {isPending ? (
-        <ProductDetailSkeleton />
-      ) : isError ? (
+    if (isError) {
+      return (
         <EmptyState
           type="error"
           message="상품을 불러오지 못했어요"
@@ -85,56 +83,69 @@ export function ProductPage() {
           className="min-h-dvh"
           onRetry={() => refetch()}
         />
-      ) : !product ? (
+      );
+    }
+
+    if (!product) {
+      return (
         <EmptyState
           type="notice"
           message="상품을 찾을 수 없어요"
           description="삭제되었거나 접근할 수 없는 상품이에요"
           className="min-h-dvh"
         />
-      ) : (
-        <>
-          <ProductImage imageUrl={product.imageUrl} prdName={product.prdName} />
-          <div className="flex flex-col gap-4 p-4.5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <ProductInfo
-                  brandName={product.brandName}
-                  prdName={product.prdName}
-                  price={product.price}
-                />
-              </div>
-              <ProductLikeButton isLiked={isLiked} onToggle={handleToggleLike} />
-            </div>
-            <hr className="border-gray-200" />
-            <ProductMeta recommender={product.recommender ?? "알 수 없음"} store={product.store} />
-            <hr className="border-gray-200" />
-            <ProductComment description={product.description} tag={product.tag} />
-          </div>
-          <ActionSheet isOpen={isSheetOpen} onClose={closeSheet} ariaLabel="상품 더보기 메뉴">
-            <ActionSheetItem onClick={handleEdit}>수정하기</ActionSheetItem>
-            <ActionSheetItem variant="destructive" onClick={handleDeleteClick}>
-              삭제하기
-            </ActionSheetItem>
-          </ActionSheet>
+      );
+    }
 
-          {isDeleteOpen && (
-            <OverlayPortal
-              ariaLabel="상품 삭제 확인"
-              onClose={handleDeleteCancel}
-              surfaceClassName="w-full max-w-xs"
-            >
-              <ConfirmDialog
-                message="정말 삭제하시겠어요?"
-                confirmText="삭제"
-                cancelText="취소"
-                onConfirm={handleDeleteConfirm}
-                onCancel={handleDeleteCancel}
+    return (
+      <>
+        <ProductImage imageUrl={product.imageUrl} prdName={product.prdName} />
+        <div className="flex flex-col gap-4 p-4.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <ProductInfo
+                brandName={product.brandName}
+                prdName={product.prdName}
+                price={product.price}
               />
-            </OverlayPortal>
-          )}
-        </>
-      )}
+            </div>
+            <ProductLikeButton isLiked={isLiked} onToggle={handleToggleLike} />
+          </div>
+          <hr className="border-gray-200" />
+          <ProductMeta recommender={product.recommender ?? "알 수 없음"} store={product.store} />
+          <hr className="border-gray-200" />
+          <ProductComment description={product.description} tag={product.tag} />
+        </div>
+        <ActionSheet isOpen={isSheetOpen} onClose={closeSheet} ariaLabel="상품 더보기 메뉴">
+          <ActionSheetItem onClick={handleEdit}>수정하기</ActionSheetItem>
+          <ActionSheetItem variant="destructive" onClick={handleDeleteClick}>
+            삭제하기
+          </ActionSheetItem>
+        </ActionSheet>
+
+        {isDeleteOpen && (
+          <OverlayPortal
+            ariaLabel="상품 삭제 확인"
+            onClose={handleDeleteCancel}
+            surfaceClassName="w-full max-w-xs"
+          >
+            <ConfirmDialog
+              message="정말 삭제하시겠어요?"
+              confirmText="삭제"
+              cancelText="취소"
+              onConfirm={handleDeleteConfirm}
+              onCancel={handleDeleteCancel}
+            />
+          </OverlayPortal>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <main>
+      <ProductDetailTopBar onBack={handleBack} onMore={product ? handleMore : undefined} />
+      {renderContent()}
     </main>
   );
 }
