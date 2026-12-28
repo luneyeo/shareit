@@ -37,7 +37,17 @@ export const useToggleProductLike = (productId: string) => {
    * 첫 요청 시작 시 캐시 값(아직 낙관적 값이 섞이기 전)으로 시작해, 요청이 성공할 때마다 그 목표 상태로 갱신한다.
    * (scope로 요청이 순서대로 실행되므로 마지막 성공 요청의 목표 상태가 곧 DB 상태다.)
    */
-  const confirmedRef = useRef<{ isLiked: boolean | undefined } | null>(null);
+  const confirmedRef = useRef<{ userId: string | undefined; isLiked: boolean | undefined } | null>(
+    null
+  );
+
+  /**
+   * 요청을 보낸 계정이 지금 로그인한 계정인지.
+   * NOTE: status 키에 userId가 없어(프리페치와 첫 렌더 키 일치), 계정 전환 뒤 끝난 이전 계정의 요청이
+   * 새 계정의 캐시를 덮어쓸 수 있다. 결과 처리 시점의 계정이 다르면 캐시를 건드리지 않는다.
+   */
+  const isRequestedByCurrentUser = (requestUserId: string | undefined) =>
+    requestUserId === useAuthStore.getState().user?.id;
 
   return useMutation({
     mutationKey,
@@ -47,22 +57,28 @@ export const useToggleProductLike = (productId: string) => {
       return nextLiked ? likeProduct(userId, productId) : unlikeProduct(userId, productId);
     },
     onMutate: async (nextLiked) => {
-      // 묶음의 첫 요청이면, 낙관적 값을 쓰기 전에 현재 캐시 값을 확정 상태로 기록한다.
-      // (await 전에 기록해야 뒤따르는 요청보다 먼저 읽는다.)
-      confirmedRef.current ??= { isLiked: queryClient.getQueryData<boolean>(queryKey) };
+      // 묶음의 첫 요청이면(또는 계정이 바뀌어 이전 묶음이 남았으면), 낙관적 값을 쓰기 전에
+      // 현재 캐시 값을 확정 상태로 기록한다. (await 전에 기록해야 뒤따르는 요청보다 먼저 읽는다.)
+      if (confirmedRef.current?.userId !== userId) {
+        confirmedRef.current = { userId, isLiked: queryClient.getQueryData<boolean>(queryKey) };
+      }
       // 진행 중인 조회가 낙관적 값을 덮어쓰지 않도록 먼저 취소한다.
       await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(queryKey, nextLiked);
+      return { userId };
     },
-    onSuccess: (_data, nextLiked) => {
+    onSuccess: (_data, nextLiked, context) => {
+      if (!isRequestedByCurrentUser(context.userId)) return;
       if (confirmedRef.current) confirmedRef.current.isLiked = nextLiked;
     },
-    onError: () => {
+    onError: (_error, _nextLiked, context) => {
+      if (!isRequestedByCurrentUser(context?.userId)) return;
       // 뒤에 누른 요청이 남아 있으면 그 화면 상태를 덮어쓰지 않는다. (마지막 재조회가 서버 값으로 맞춤)
       if (!isLastPendingToggle()) return;
       queryClient.setQueryData(queryKey, confirmedRef.current?.isLiked);
     },
-    onSettled: () => {
+    onSettled: (_data, _error, _nextLiked, context) => {
+      if (!isRequestedByCurrentUser(context?.userId)) return;
       if (!isLastPendingToggle()) return;
       confirmedRef.current = null;
       queryClient.invalidateQueries({ queryKey });

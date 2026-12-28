@@ -173,4 +173,47 @@ describe("useToggleProductLike", () => {
       expect(getLiked()).toBe(true);
     });
   });
+
+  describe("요청 중 계정이 바뀔 때", () => {
+    /** AuthCacheCleaner처럼 계정을 B로 바꾸고 캐시를 비운 뒤, B의 좋아요 여부를 채운다. */
+    const switchToUserB = (queryClient: QueryClient, userBLiked: boolean) => {
+      act(() => {
+        useAuthStore.getState().setUser({ id: "user-b" } as User);
+        queryClient.clear();
+        queryClient.setQueryData(LIKE_KEY, userBLiked);
+      });
+    };
+
+    it("이전 계정의 요청이 뒤늦게 실패해도 새 계정의 캐시를 롤백으로 덮어쓰지 않는다", async () => {
+      const unlikeA = deferred();
+      mockUnlike.mockReturnValueOnce(unlikeA.promise).mockReturnValueOnce(new Promise(() => {}));
+      const { result, queryClient, getLiked } = setup(true);
+
+      act(() => result.current.mutate(false)); // A 계정: 취소 (대기 중)
+      await waitFor(() => expect(mockUnlike).toHaveBeenCalledTimes(1));
+
+      switchToUserB(queryClient, true);
+      act(() => result.current.mutate(false)); // B 계정: 취소 (대기 중)
+      await waitFor(() => expect(getLiked()).toBe(false));
+
+      // A 요청 실패 시 A 계정의 확정 상태(true)를 B 캐시에 쓰지 않는다.
+      await act(async () => unlikeA.reject(new Error("network")));
+      expect(getLiked()).toBe(false);
+    });
+
+    it("새 계정의 요청이 실패하면 이전 계정이 아니라 새 계정의 확정 상태로 롤백한다", async () => {
+      mockLike.mockReturnValueOnce(new Promise(() => {})); // A 계정 요청은 끝나지 않음
+      mockUnlike.mockRejectedValue(new Error("network"));
+      const { result, queryClient, getLiked } = setup(false);
+
+      act(() => result.current.mutate(true)); // A 계정: 좋아요 (대기 중, A의 확정 상태 false)
+      await waitFor(() => expect(mockLike).toHaveBeenCalledTimes(1));
+
+      switchToUserB(queryClient, true);
+      act(() => result.current.mutate(false)); // B 계정: 취소 (실패)
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(getLiked()).toBe(true);
+    });
+  });
 });
