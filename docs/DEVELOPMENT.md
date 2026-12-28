@@ -1,6 +1,6 @@
 # DEVELOPMENT
 
-AI 에이전트용 명령어·환경 변수 규칙. 구조는 `docs/ARCHITECTURE.md`, 코드·커밋 규칙은 `docs/CONVENTIONS.md`를 따른다.
+AI 에이전트용 명령어·환경 변수 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
 
 ## 1. 명령어
 

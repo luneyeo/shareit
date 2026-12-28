@@ -1,6 +1,6 @@
 # CONVENTIONS
 
-AI 에이전트용 코드·테스트·커밋·브랜치 규칙. 구조와 데이터 흐름은 `docs/ARCHITECTURE.md`, 리뷰 기준의 상세는 `docs/styleguide.md`를 따른다.
+AI 에이전트용 코드·커밋·브랜치 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
 
 ## 1. 코드 공통
 

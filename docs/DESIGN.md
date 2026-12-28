@@ -1,6 +1,6 @@
 # DESIGN
 
-AI 에이전트용 디자인 규칙. 스타일 작성 방법(Tailwind, `cn`, `cva`)은 `docs/CONVENTIONS.md` 2장을 따른다.
+AI 에이전트용 디자인 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
 
 ## 1. 콘셉트와 색상
 
