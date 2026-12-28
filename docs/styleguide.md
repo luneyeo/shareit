@@ -96,8 +96,8 @@ DB(Supabase) 접근 로직과 React Query 훅은 역할과 위치를 분리한�
 - **[필수] 절대 경로**: `../../` 형태의 상대 경로 대신 `@/` 절대 경로 별칭 사용 여부를 확인한다.
 - **[권장] 가독성**: 조건문/반복문의 3단계 이상 중첩을 피하고, 조기 리턴(Early Return)을 적극 제안한다.
 - **[필수] 함수 선언 방식**:
-  - Next.js 페이지 컴포넌트, 일반 React 컴포넌트 → 함수 선언식 (`export default function Header() {}`)
-  - 커스텀 훅, 유틸리티, 일반 헬퍼 함수 → 화살표 함수 (`const calculateTotal = () => {}`)
+  - Next.js 페이지 컴포넌트, 일반 React 컴포넌트, 커스텀 훅, 유틸리티, 일반 헬퍼 함수 → 함수 선언식 (`export default function Header() {}`, `export function calculateTotal() {}`)
+  - 예외: zustand store처럼 함수가 돌려준 값을 담는 경우, 컴포넌트 내부 이벤트 핸들러·콜백 → 화살표 함수 (`const handleSubmit = () => {}`)
 
 ---
 
