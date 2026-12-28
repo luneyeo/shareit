@@ -51,7 +51,7 @@ export default function ProductLikeButton({ isLiked, onToggle }: ProductLikeButt
       aria-label="좋아요"
       aria-pressed={isLiked}
       onClick={handleClick}
-      className="relative flex h-11 w-11 shrink-0 items-center justify-center transition-transform active:scale-90"
+      className="relative flex h-7 w-7 shrink-0 items-center justify-center transition-transform active:scale-90"
     >
       <Lottie
         animationData={heartAnimation}
@@ -60,13 +60,13 @@ export default function ProductLikeButton({ isLiked, onToggle }: ProductLikeButt
         loop={false}
         onLoad={handleLottieLoad}
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[320%] w-[320%] -translate-x-1/2 -translate-y-1/2"
       />
       {!isLottieReady &&
         (isLiked ? (
-          <IcHeartFilled aria-hidden className="h-7.5 w-7.5 text-primary-600" />
+          <IcHeartFilled aria-hidden className="h-full w-full text-primary-600" />
         ) : (
-          <IcHeartOutlined aria-hidden className="h-7.5 w-7.5" />
+          <IcHeartOutlined aria-hidden className="h-full w-full" />
         ))}
     </button>
   );
