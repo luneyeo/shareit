@@ -21,8 +21,8 @@
 
 | 항목      | 버전/기술                   |
 | --------- | --------------------------- |
-| Framework | Next.js 16.2.4 (App Router) |
-| Library   | React 19.2.4                |
+| Framework | Next.js 16.2.x (App Router) |
+| Library   | React 19.2.x                |
 | Language  | TypeScript ^5               |
 | Styling   | Tailwind CSS v4             |
 | 문법 기준 | ES6+                        |
@@ -41,6 +41,8 @@
 | `shared/`   | 공용 UI 컴포넌트, API 레이어, 공통 유틸리티              |
 
 - **[필수] 의존성 방향 검증**: `shared`가 `features`/`views`/`app`을 import하는 역참조·순환 의존이 있는지 항상 검사하고 발견 시 반드시 지적한다.
+- **[권장] feature 간 의존 금지**: 한 feature가 다른 feature(`features/a` → `features/b`)를 import하면, 함께 쓰는 코드를 `shared`로 내릴 것을 제안한다.
+- **[필수] 라우트 파일의 클라이언트 지시어**: `app`의 `page.tsx`·`layout.tsx`에 `"use client"`가 붙어 있으면 지적하고, 클라이언트 로직을 `views`·`features`로 내릴 것을 제안한다. (Next.js가 요구하는 `error.tsx`, `global-error.tsx`는 예외)
 - **[필수] 단일 책임 원칙(SRP)**: 함수와 컴포넌트는 하나의 책임만 가져야 한다. 컴포넌트가 비대해졌다면 UI/로직 분리 또는 컴포넌트 분해를 제안한다.
 - **[권장] 패턴 공통화**: 동일한 코드 패턴이나 UI 구조가 2회 이상 반복되면 `shared` 또는 해당 레이어의 공통 컴포넌트로 승격할 것을 제안한다.
 
@@ -79,25 +81,35 @@ DB(Supabase) 접근 로직과 React Query 훅은 역할과 위치를 분리한�
 
 - **[필수] 파일 포맷**: 벡터(아이콘/로고)는 SVG, 투명도가 필요한 이미지는 PNG를 사용한다. 대용량 파일은 압축·경량화 여부를 확인한다.
 - **[권장] 넘버링**: 에셋에 번호가 필요하면 2자리 숫자로 통일한다. (예: `icon-01.svg`, `image-02.png`)
-- **[권장] 배럴 파일**: 에셋 폴더에 `index.ts`를 두어 `import { ArrowIcon } from '@/shared/assets'` 형태로 외부에 노출한다.
+- **[권장] 배럴 파일**: 아이콘은 `shared/assets/icons/index.ts`에서 내보내 `import { IcPlus } from '@/shared/assets/icons'` 형태로 쓴다. barrel은 아이콘과 함께 쓰는 컴포넌트 묶음(`shared/ui/dropdown` 등)에만 두고, 그 외 폴더에 새로 만들면 지적한다.
 - **[필수] 스타일링 단일화**: 스타일링은 Tailwind CSS v4만 사용한다. 인라인 스타일이나 다른 CSS-in-JS 라이브러리 혼용을 발견하면 반드시 지적한다.
+- **[권장] 디자인 토큰**: 색상은 `shared/styles/colors.css`의 토큰 클래스(`bg-primary-600`)를 먼저 쓴다. 토큰에 있는 색을 임의 값(`bg-[#fd7e35]`)으로 쓰면 토큰으로 바꿀 것을 제안한다. z-index는 숫자 대신 `z-index.css`의 토큰을 쓴다.
+- **[권장] 문구 상수화**: 사용자에게 보이는 안내·에러 문구를 컴포넌트에 직접 쓰면 `features/<feature>/constants/messages.ts`로 옮길 것을 제안한다.
+- **[권장] 상태 처리**: 데이터를 불러오는 화면에 로딩(스켈레톤)·에러(다시 시도)·빈 상태 중 빠진 것이 있으면 지적한다.
 - **[필수] 기본 글씨 색상**: 전역 기본 텍스트 색상은 `gray-900`(`global.css`의 `body { color }`)으로 지정돼 있다. 부모에서 색상을 재정의하지 않는 한 `text-gray-900`는 중복이므로 붙이지 않는다. 발견 시 제거를 제안한다. (다른 색으로 덮은 영역 안에서 `gray-900`으로 되돌려야 하는 경우는 예외)
 - **[필수] 시맨틱 마크업**: 의미 없는 `<div>`/`<span>` 남용을 지적하고, `<article>`, `<section>`, `<nav>`, `<footer>` 등 시맨틱 태그 사용과 `h1~h6` 헤딩 계층의 논리적 흐름을 검증한다.
 - **[필수] 접근성(A11y)**:
   - 이미지에는 의미 있는 `alt` 속성을 부여한다. 단순 장식용 요소는 `alt=""`로 명시한다.
   - 클릭 인터랙션에는 `<button>` 또는 링크 역할의 `<a>`가 사용되었는지 확인한다.
-  - `aria-label` 등 ARIA 속성은 복잡한 UI 등 꼭 필요한 경우에만 사용을 권장한다.
+  - 시맨틱 태그로 충분한 곳에 불필요한 ARIA를 덧붙이지 않는다. 단, 아래 경우에는 ARIA가 필요하므로 빠져 있으면 지적한다.
+    - 글자 없는 아이콘 버튼: `aria-label`
+    - 상태가 바뀌는 요소: 토글 `aria-pressed`, 펼침 `aria-expanded`, 현재 탭 `aria-current`, 로딩 중 `aria-busy`
+    - 폼 에러: `aria-invalid`와 `aria-describedby`로 입력창과 에러 문구 연결
+    - 장식용 아이콘: `aria-hidden`
 
 ---
 
 ## 5. TypeScript / 코딩 컨벤션
 
 - **[필수] 타입 선언**: 객체 구조 정의는 `interface`를 우선 사용한다. 유니온(`|`), 인터섹션(`&`), 복잡한 고유 타입 정의에는 `type`을 사용한다.
-- **[필수] 절대 경로**: `../../` 형태의 상대 경로 대신 `@/` 절대 경로 별칭 사용 여부를 확인한다.
+- **[필수] 타입 안정성**: `any`를 쓰면 지적하고, `unknown`으로 받아 좁히는 방법을 제안한다.
+- **[필수] 절대 경로**: 다른 슬라이스·레이어를 `../../` 같은 상대 경로로 가져오면 `@/` 절대 경로로 바꿀 것을 제안한다. 같은 컴포넌트 묶음 안(예: `shared/ui/dropdown/common` ↔ `shared/ui/dropdown/select`)의 상대 경로는 허용한다.
 - **[권장] 가독성**: 조건문/반복문의 3단계 이상 중첩을 피하고, 조기 리턴(Early Return)을 적극 제안한다.
 - **[필수] 함수 선언 방식**:
   - Next.js 페이지 컴포넌트, 일반 React 컴포넌트, 커스텀 훅, 유틸리티, 일반 헬퍼 함수 → 함수 선언식 (`export default function Header() {}`, `export function calculateTotal() {}`)
   - 예외: zustand store처럼 함수가 돌려준 값을 담는 경우, 컴포넌트 내부 이벤트 핸들러·콜백 → 화살표 함수 (`const handleSubmit = () => {}`)
+- **[필수] 디버그 코드 제거**: `console.log`가 남아 있으면 지적한다. 로그가 필요하면 `console.error`·`console.warn`만 쓴다.
+- **[필수] 환경 변수 노출**: 토큰·비밀 키 등 브라우저에 노출하면 안 되는 값에 `NEXT_PUBLIC_` 접두사가 붙어 있으면 반드시 지적한다.
 
 ---
 
