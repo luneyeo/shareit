@@ -30,5 +30,10 @@ export const queryKeys = {
      * 서버 프리페치와 첫 렌더의 키를 맞추기 위해 userId를 넣지 않는다.
      */
     status: (productId: string) => ["likes", "status", productId] as const,
+    /**
+     * 현재 사용자가 좋아요한 상품 목록. (마이페이지)
+     * status와 같은 이유로 userId를 넣지 않으며, 계정 변경 시 AuthCacheCleaner가 캐시를 비운다.
+     */
+    list: ["likes", "list"] as const,
   },
 } as const;

@@ -18,6 +18,10 @@ interface MyPageSectionData {
  */
 export const MYPAGE_SECTIONS: MyPageSectionData[] = [
   {
+    title: "상품",
+    items: [{ label: "좋아요한 상품", href: "/mypage/likes" }],
+  },
+  {
     title: "그룹 관리",
     items: [
       { label: "전체 그룹", href: "/mypage/groups" },

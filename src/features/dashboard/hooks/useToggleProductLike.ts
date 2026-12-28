@@ -41,6 +41,7 @@ export const useToggleProductLike = (productId: string) => {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey });
+      queryClient.invalidateQueries({ queryKey: queryKeys.likes.list });
     },
   });
 };
