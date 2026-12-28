@@ -70,9 +70,12 @@ export function ProductEditPage() {
       await updateProduct({ productId, ...rest, imageUrl: finalImageUrl });
 
       // 성공: 상세 페이지가 준비될 때까지 오버레이를 유지하도록 이동을 전환으로 감싼다.
+      // NOTE: 상세로 replace하면 기록에 상세가 두 번 쌓여(상세 → 상세) 상세의 뒤로가기가 같은 페이지로 돌아간다.
+      // 수정 페이지는 항상 상세에서 push로 진입하므로, back으로 원래 상세 기록에 돌아간다.
+      // (수정 결과는 useUpdateProduct의 캐시 무효화로 상세에 반영된다.)
       toast.success(PRODUCT_MESSAGE.UPDATE.SUCCESS);
       startTransition(() => {
-        router.replace(`/dashboard/${dashboardId}/product/${productId}`);
+        router.back();
       });
     } catch (error) {
       console.error(error);
@@ -82,15 +85,17 @@ export function ProductEditPage() {
     }
   };
 
-  return (
-    <>
-      <ProductFormHeader title="제품 수정" />
-
-      {isPending ? (
+  const renderContent = () => {
+    if (isPending) {
+      return (
         <div className="flex min-h-dvh items-center justify-center px-5 py-16">
           <p className="typo-14-medium text-gray-500">상품을 불러오는 중이에요.</p>
         </div>
-      ) : isError ? (
+      );
+    }
+
+    if (isError) {
+      return (
         <EmptyState
           type="error"
           message="상품을 불러오지 못했어요"
@@ -98,22 +103,34 @@ export function ProductEditPage() {
           className="min-h-dvh"
           onRetry={() => refetch()}
         />
-      ) : !product ? (
+      );
+    }
+
+    if (!product) {
+      return (
         <EmptyState
           type="notice"
           message="상품을 찾을 수 없어요"
           description="삭제되었거나 접근할 수 없는 상품이에요"
           className="min-h-dvh"
         />
-      ) : (
-        <ProductForm
-          defaultValues={toFormValues(product)}
-          submitLabel="수정하기"
-          onSubmit={handleSubmit}
-          isSubmitting={isLoading}
-        />
-      )}
+      );
+    }
 
+    return (
+      <ProductForm
+        defaultValues={toFormValues(product)}
+        submitLabel="수정하기"
+        onSubmit={handleSubmit}
+        isSubmitting={isLoading}
+      />
+    );
+  };
+
+  return (
+    <>
+      <ProductFormHeader title="제품 수정" />
+      {renderContent()}
       {isLoading && <LoadingOverlay label="수정 중" />}
     </>
   );

@@ -44,7 +44,15 @@ export function ProductPage() {
     toggleLike(!isLiked, { onError: () => toast.error(PRODUCT_MESSAGE.LIKE.ERROR) });
   };
 
-  const handleBack = () => router.replace(`/dashboard/${dashboardId}`);
+  // 대시보드·좋아요 목록 등 들어온 곳으로 돌아간다.
+  // 링크로 바로 열어 이전 기록이 없으면(새 탭) 앱 밖으로 나가지 않도록 그룹 대시보드로 보낸다.
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.replace(`/dashboard/${dashboardId}`);
+  };
   const handleMore = () => setIsSheetOpen(true);
   const closeSheet = () => setIsSheetOpen(false);
 
