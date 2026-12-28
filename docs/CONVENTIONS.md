@@ -75,10 +75,7 @@ AI 에이전트용 코드·보안·테스트 규칙. 어떤 장을 읽을지는 
 
 적용: `src/app/api/**`, `src/proxy.ts`, `src/shared/lib/supabase/**`, `supabase/sql/**`, 환경 변수
 
-- 브라우저에 노출해도 되는 값에만 `NEXT_PUBLIC_`을 붙인다. 토큰·비밀 키에는 붙이지 않는다.
-- `.env.local`은 커밋하지 않는다. 새 환경 변수를 추가하면 `.env.example`에 자리표시 값과 설명 주석을 함께 적는다.
-- 데이터 접근 권한은 Supabase RLS로 막는다. 화면에서 버튼을 숨기는 것으로 권한 검사를 대신하지 않는다.
-- 여러 테이블을 함께 바꾸거나 RLS로 표현하기 어려운 동작은 RPC 함수로 만들고 SQL을 `supabase/sql/`에 둔다.
+- 환경 변수 규칙은 `docs/DEVELOPMENT.md` 2장, 권한(RLS·RPC) 규칙은 `docs/ARCHITECTURE.md` 5장을 따른다.
 - `proxy.ts`의 `getClaims()` 호출과 쿠키 설정 사이에 다른 로직을 넣지 않는다. 세션 동기화가 깨질 수 있기 때문이다.
 - `console.log`를 남기지 않는다. 로그가 필요하면 `console.error`·`console.warn`만 쓴다.
 
@@ -98,4 +95,3 @@ AI 에이전트용 코드·보안·테스트 규칙. 어떤 장을 읽을지는 
 - `describe`에는 대상 이름이나 상황을, `it`에는 기대 동작을 한국어 "~한다" 체로 쓴다.
   - 예: `describe("useToggleProductLike")`, `describe("같은 상품에 요청이 겹칠 때")`, `it("prdName이 비면 PRD_NAME 에러를 낸다")`
 - 입력만 다른 경우는 `it.each`로 묶는다.
-- CI는 테스트를 돌리지 않는다. 코드를 바꿨으면 작업을 마치기 전에 `pnpm test`를 실행한다.

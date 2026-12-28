@@ -1,6 +1,6 @@
 # ARCHITECTURE
 
-AI 에이전트용 구조·데이터·API·기술 스택 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
+AI 에이전트용 구조·데이터·인증·기술 스택 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
 
 ## 1. 폴더 구조
 
@@ -120,28 +120,28 @@ supabase/sql/  # RLS 정책, RPC 함수, 트리거, 뷰 SQL
 
 적용: `package.json`, 패키지·도구 추가나 교체
 
-| 영역              | 선택                                                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 프레임워크        | Next.js 16 (App Router). 학습 데이터와 API가 다를 수 있으니 `node_modules/next/dist/docs/`를 먼저 확인한다(`AGENTS.md`) |
-| UI                | React 19                                                                                                                |
-| 언어              | TypeScript 5 (`strict`), 경로 별칭 `@/`                                                                                 |
-| 스타일            | Tailwind CSS v4. 디자인 토큰은 `shared/styles`(`colors.css`, `fonts.css`, `z-index.css`)                                |
-| 백엔드            | Supabase (Auth, Postgres + RLS, Storage). `@supabase/ssr`로 쿠키 세션                                                   |
-| 서버 상태         | TanStack Query                                                                                                          |
-| 클라이언트 상태   | React state + 커스텀 훅. 여러 화면이 공유해야 할 때만 zustand store(`shared/store`)                                     |
-| 폼·검증           | react-hook-form + zod (`@hookform/resolvers`)                                                                           |
-| 토스트            | 자체 구현 (`shared/store/toastStore.ts` + `shared/ui/feedback`의 `toast`·`Toaster`)                                     |
-| 캐러셀·애니메이션 | embla-carousel, react-lottie-player                                                                                     |
-| 이미지            | `heic2any`로 HEIC를 변환해 업로드                                                                                       |
-| 테스트            | Jest + React Testing Library (`jest-environment-jsdom`). 배경은 `docs/troubleshooting/test-runner-jest-vs-vitest.md`    |
-| 컴포넌트 문서     | Storybook                                                                                                               |
-| 린트·포맷         | ESLint(`eslint-config-next`) + Prettier, husky + lint-staged로 커밋 전 실행                                             |
-| 에러 모니터링     | Sentry (`@sentry/nextjs`). 배포 환경에서만 동작                                                                         |
-| 방문 통계         | Vercel Web Analytics (`@vercel/analytics`)                                                                              |
-| 패키지 매니저     | pnpm                                                                                                                    |
-| 배포              | Vercel                                                                                                                  |
+| 영역              | 선택                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 프레임워크        | Next.js 16 (App Router)                                                                                              |
+| UI                | React 19                                                                                                             |
+| 언어              | TypeScript 5 (`strict`), 경로 별칭 `@/`                                                                              |
+| 스타일            | Tailwind CSS v4. 디자인 토큰은 `shared/styles`(`colors.css`, `fonts.css`, `z-index.css`)                             |
+| 백엔드            | Supabase (Auth, Postgres + RLS, Storage). `@supabase/ssr`로 쿠키 세션                                                |
+| 서버 상태         | TanStack Query                                                                                                       |
+| 클라이언트 상태   | React state + 커스텀 훅. 여러 화면이 공유해야 할 때만 zustand store(`shared/store`)                                  |
+| 폼·검증           | react-hook-form + zod (`@hookform/resolvers`)                                                                        |
+| 토스트            | 자체 구현 (`shared/store/toastStore.ts` + `shared/ui/feedback`의 `toast`·`Toaster`)                                  |
+| 캐러셀·애니메이션 | embla-carousel, react-lottie-player                                                                                  |
+| 이미지            | `heic2any`로 HEIC를 변환해 업로드                                                                                    |
+| 테스트            | Jest + React Testing Library (`jest-environment-jsdom`). 배경은 `docs/troubleshooting/test-runner-jest-vs-vitest.md` |
+| 컴포넌트 문서     | Storybook                                                                                                            |
+| 린트·포맷         | ESLint(`eslint-config-next`) + Prettier, husky + lint-staged로 커밋 전 실행                                          |
+| 에러 모니터링     | Sentry (`@sentry/nextjs`). 배포 환경에서만 동작                                                                      |
+| 방문 통계         | Vercel Web Analytics (`@vercel/analytics`)                                                                           |
+| 패키지 매니저     | pnpm                                                                                                                 |
+| 배포              | Vercel                                                                                                               |
 
-- 패키지를 추가·교체하기 전에 사용자에게 확인한다. 위 표에 있는 도구로 해결할 수 있으면 새 패키지를 들이지 않는다.
+- 위 표에 있는 도구로 해결할 수 있으면 새 패키지를 들이지 않는다.
 - 토스트 라이브러리를 따로 들이지 않고 `@/shared/ui/feedback`의 `toast`를 쓴다.
   - 토스트는 한 번에 하나만 보인다. 새 토스트가 오면 이전 토스트를 내보낸 뒤 새 토스트를 들여보낸다.
   - 토스트 id는 다시 쓰지 않는다. 같은 문구여도 렌더와 타이머가 다시 시작되게 하기 위해서다.
