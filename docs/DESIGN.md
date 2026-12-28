@@ -41,6 +41,8 @@ AI 에이전트용 디자인 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 �
 - 그림자는 쓰지 않는 것이 기본이다. 떠 있는 요소(카드, 토스트, 플로팅 버튼)에만 옅게 쓴다.
 - 간격은 Tailwind 기본 4px 스케일을 쓴다. 화면 좌우 여백은 `px-5`(20px)를 기본으로 한다.
 - 하단 고정 요소가 있는 화면은 `env(safe-area-inset-bottom)`까지 포함해 여백을 준다.
+- 겹침 순서는 `z-index.css`의 토큰(`dropdown` < `header` < `footer` < `overlay` < `toast`)만 쓰고, `z-10` 같은 숫자를 직접 쓰지 않는다.
+- 이미지 포맷: 아이콘·로고는 SVG(`shared/assets`), 투명도가 필요한 이미지는 PNG를 쓴다. 큰 이미지는 압축해서 넣는다.
 
 ## 3. 컴포넌트 고르기
 
@@ -61,7 +63,7 @@ AI 에이전트용 디자인 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 �
 | 상단 바           | `PageHeader`, 뒤로가기가 필요하면 `BackHeader`                                                                                            |
 | 하단 바           | 탭 화면은 `TabBarFooter`, 액션 화면은 `ActionFooter`                                                                                      |
 
-- 비슷한 UI가 두 번 이상 필요해지면 `shared/ui`로 만들고 스토리를 함께 쓴다.
+- 비슷한 UI가 두 번 이상 필요해지면 `shared/ui`로 만든다. `shared/ui`에 컴포넌트를 추가하면 같은 폴더에 `*.stories.tsx` 스토리를 함께 만든다.
 
 ## 4. 화면 규칙
 
@@ -98,7 +100,8 @@ AI 에이전트용 디자인 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 �
 
 - 대상은 모바일 터치 환경이다. 스크린 리더가 읽을 수 있게 하는 것을 기준으로 하고, 데스크톱 키보드 탐색은 따로 만들지 않는다.
 - 누르는 요소는 `<button>`이나 링크로 만든다. 글자 없는 아이콘 버튼에는 `aria-label`을 단다.
-- 장식용 아이콘·이미지는 `aria-hidden` 또는 `alt=""`로 숨긴다.
+- `<div>`·`<span>` 대신 의미에 맞는 태그(`<main>`, `<section>`, `<nav>`, `<ul>`, `<footer>` 등)를 쓰고, `h1~h6`는 단계를 건너뛰지 않는다.
+- 의미 있는 이미지에는 내용을 설명하는 `alt`를 단다. 장식용 아이콘·이미지는 `aria-hidden` 또는 `alt=""`로 숨긴다.
 - 상태가 바뀌는 요소는 ARIA로 알린다: 토글은 `aria-pressed`, 펼침은 `aria-expanded`, 현재 탭은 `aria-current`, 로딩 중은 `aria-busy`.
 - 폼 에러는 `aria-invalid`와 `aria-describedby`로 입력창과 에러 문구를 잇는다.
 - 다이얼로그는 `OverlayPortal`을 쓴다. 포커스 가두기(`useFocusTrap`)와 바깥 누르기·닫기(`useDismiss`)를 직접 다시 만들지 않는다.

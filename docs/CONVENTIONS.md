@@ -65,22 +65,11 @@ AI 에이전트용 코드·커밋·브랜치 규칙. 어떤 장을 읽을지는 
 - 기본은 서버 컴포넌트다. 상태·이벤트·브라우저 API·React Query 훅이 필요한 파일에만 `"use client"`를 붙인다.
   - `app`의 `page.tsx`·`layout.tsx`에는 `"use client"`를 붙이지 않는다. 클라이언트 로직은 `views`·`features`로 내린다.
   - Next.js가 클라이언트 컴포넌트를 요구하는 파일(`error.tsx`, `global-error.tsx`)에는 붙인다.
-- 서버 데이터는 React Query 훅으로 다룬다. 클라이언트 전역 상태가 꼭 필요할 때만 `shared/store`에 zustand store를 만든다.
-- `queryKey`는 `shared/constants/queryKey.ts`의 `queryKeys`에 추가해서 쓴다. 훅·컴포넌트에 배열을 직접 쓰지 않는다.
+- 서버 데이터는 React Query 훅으로 다룬다(위치와 `queryKeys` 규칙은 `docs/ARCHITECTURE.md` 3장). 클라이언트 전역 상태가 꼭 필요할 때만 `shared/store`에 zustand store를 만든다.
 - 스타일은 Tailwind CSS v4 유틸리티 클래스로만 쓴다. 인라인 `style`과 다른 CSS-in-JS를 쓰지 않는다.
   - 조건부·병합 클래스는 `cn()`(`shared/utils/cn.ts`)을 쓴다.
   - 크기·색 같은 변형(variant)이 있는 컴포넌트는 `cva`로 정의한다.
-- 디자인 토큰은 `shared/styles`에서 고른다: 색상 `colors.css`, 타이포 `fonts.css`의 `typo-*`, 겹침 순서 `z-index.css`.
-  - 색상은 토큰 클래스(`bg-primary-600`, `text-gray-700`)를 먼저 쓰고, 토큰에 없는 색만 임의 값(`bg-[#0F1B20]`)으로 쓴다.
-  - z-index는 숫자를 직접 쓰지 않고 토큰을 쓴다.
-- 기본 글자색은 `body`의 `gray-900`이다. 부모가 다른 색으로 덮은 경우가 아니면 `text-gray-900`을 붙이지 않는다.
-- 사용자에게 보여 줄 문구는 `features/<feature>/constants/messages.ts`에 상수로 두고 가져다 쓴다. 컴포넌트에 문구를 직접 쓰지 않는다.
-- 알림은 `@/shared/ui/feedback`에서 고른다.
-  - 일시적인 결과 안내(저장 완료, 요청 실패)는 `toast.success`·`toast.error`·`toast.warning`
-  - 화면 안에 계속 보여야 하는 안내는 `Banner`
-- 시맨틱 태그와 `h1~h6` 계층을 지킨다. 클릭 요소는 `<button>`이나 링크로 쓰고, 이미지에는 `alt`(장식이면 `alt=""`)를 단다.
-- 아이콘·로고는 SVG(`shared/assets`), 투명도가 필요한 이미지는 PNG를 쓴다.
-- `shared/ui`에 공통 컴포넌트를 추가하면 같은 폴더에 `*.stories.tsx` 스토리를 함께 만든다.
+- 색·글자·이미지, 컴포넌트와 알림 고르기, 문구, 접근성은 `docs/DESIGN.md`를 따른다.
 
 ## 3. 서버와 보안
 
