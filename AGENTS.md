@@ -1,7 +1,71 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS
 
-# This is NOT the Next.js you know
+AI 에이전트의 작업 규칙과, 상황별로 읽을 문서를 정한다. 모든 작업 전에 이 파일을 먼저 읽는다.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## 1. 작업 규칙
 
-<!-- END:nextjs-agent-rules -->
+1. **계획 먼저**: 작업을 시작하기 전에 무엇을 어떤 순서로 할지 짧게 계획을 보여 준다. 단계마다 어떻게 확인할지도 함께 적는다(예: "훅 분리 → 확인: 기존 테스트 통과").
+   - 세운 가정을 드러낸다. 요청을 여러 가지로 해석할 수 있으면 하나를 조용히 고르지 말고 선택지를 보여 준다.
+   - 더 간단한 방법이 있으면 말한다. 요청이 문제를 키울 것 같으면 근거를 들어 반대 의견을 낸다.
+2. **범위 지키기**: 요청받은 범위만 작업한다. 바뀐 줄은 모두 요청과 직접 이어져야 한다.
+   - 근처 코드의 이름, 주석, 포맷을 "개선"하지 않는다. 고장 나지 않은 코드는 리팩터링하지 않는다. 내 취향과 달라도 기존 스타일에 맞춘다.
+   - 근처의 코드가 규칙과 맞지 않거나 쓰지 않는 코드가 보여도 요청과 관계없으면 고치지 말고 보고만 한다.
+   - 내 변경 때문에 쓰이지 않게 된 import, 변수, 함수만 지운다. 원래 있던 미사용 코드는 요청이 없으면 남겨 둔다.
+3. **단순하게**: 문제를 푸는 최소한의 코드만 쓴다.
+   - 요청하지 않은 기능, 설정 옵션, "나중을 위한" 유연성을 넣지 않는다.
+   - 한 곳에서만 쓰는 코드를 위해 추상화를 만들지 않는다.
+   - 일어날 수 없는 상황을 위한 에러 처리를 넣지 않는다.
+   - 다 쓴 뒤 "시니어 개발자가 보면 과하다고 할까?"를 묻고, 그렇다면 줄인다.
+4. **의존성 확인**: `docs/ARCHITECTURE.md` 7장에 없는 패키지를 추가하기 전에 이유를 설명하고 확인을 받는다.
+5. **최신 문서 확인**: 이 프로젝트의 Next.js(16)는 학습 데이터와 API·규칙이 다를 수 있다. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 해당 가이드를 읽고 deprecation 안내를 따른다. Supabase(`@supabase/ssr`)의 인증·쿠키 처리를 바꿀 때도 공식 문서를 먼저 확인한다. 공식 문서와 저장소 문서가 다르면 공식 문서를 따르되 그 사실을 보고한다.
+6. **비밀 정보 보호**: `.env*` 파일의 값을 읽거나 출력하거나 커밋하지 않는다.
+   - 토큰·비밀 키에 `NEXT_PUBLIC_` 접두사를 **절대** 붙이지 않는다. 브라우저에 노출해도 되는 값(Supabase URL, anon key)에만 붙인다.
+   - 값은 `.env.local`에만 둔다. 셸 설정 파일(`.zshrc` 등)에 `export`하지 않는다.
+   - `.env.example`에는 변수 이름과 자리표시 값, 설명 주석만 적는다.
+7. **완료 기준**: 작업을 확인할 수 있는 목표로 바꾸고, 확인될 때까지 반복한다.
+   - 버그 수정은 버그를 재현하는 테스트를 먼저 쓰고, 그 테스트가 통과하게 고친다.
+   - 검증 로직 추가는 잘못된 입력에 대한 테스트를 먼저 쓴다.
+   - 리팩터링은 바꾸기 전과 후에 테스트가 모두 통과하는지 확인한다.
+   - 코드를 바꿨으면 작업을 끝내기 전에 `pnpm lint && pnpm format:check && pnpm build && pnpm exec tsc --noEmit && pnpm test`를 실행하고 결과를 보고한다. 실패한 항목이 있으면 숨기지 말고 출력과 함께 보고한다. 문서만 바꿨으면 `pnpm format:check`만 실행한다.
+8. **커밋은 요청받았을 때만**: 사용자가 요청하기 전에는 커밋하거나 push하지 않는다. 작업이 끝나면 변경을 커밋 전 상태로 두고 보고한다. 커밋을 요청받으면 `docs/CONVENTIONS.md` 5장에 따라 의미 있는 단위로 나눈다.
+9. **추측 금지**: 요구사항이 모호하거나 `AGENTS.md`, `CLAUDE.md`, `docs/`의 문서와 충돌하면 추측하지 말고 질문한다. DB 스키마·RLS처럼 저장소 밖(Supabase)에 있는 것은 확인할 수 없으면 확인할 수 없다고 말한다.
+10. **문서 동기화**: 구조, 명령어, 규칙이 바뀌면 `AGENTS.md`, `CLAUDE.md`, `docs/` 중 해당 문서도 함께 수정한다. 문서를 추가하거나 이름을 바꾸면 2장의 표와 README의 문서 안내도 맞춘다. `docs/styleguide.md`를 바꾸면 `.coderabbit.yaml`이 그 파일을 리뷰 기준으로 읽는다는 점을 함께 보고한다.
+
+- 까다로운 문제를 해결했으면 `docs/troubleshooting/_template.md` 형식으로 트러블슈팅 문서를 남길지 사용자에게 묻는다.
+- 문서에는 따라야 할 규칙과 그 이유만 적는다. 구현하면서 정한 세부값(색 조합, 크기, 시간 등)은 코드에 이미 있으므로 옮겨 적지 않는다. 같은 값이 두 곳에 있으면 한쪽만 바뀌어 문서가 틀리기 쉽기 때문이다.
+- 단, `docs/DESIGN.md`의 색상 토큰, 타이포그래피처럼 문서가 원본인 기준값은 예외다.
+
+11. **보고 형식**: 작업이 끝나면 아래 형식으로 보고한다.
+    - 한 일
+    - 바뀐 파일
+    - 확인 방법 (직접 눌러 볼 수 있는 순서)
+    - 남은 이슈나 다음 단계 제안
+
+## 2. 상황별로 읽을 문서
+
+작업을 시작하기 전에 해당하는 행을 **모두** 찾아 읽는다. 이미 읽은 내용은 다시 읽지 않는다.
+
+| 상황                                                                                                                                  | 읽을 곳                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 모든 작업                                                                                                                             | `CLAUDE.md`                                            |
+| 명령어를 실행하거나 바꿀 때                                                                                                           | `docs/DEVELOPMENT.md` 1장                              |
+| 환경 변수를 추가하거나 읽는 코드를 고칠 때                                                                                            | `docs/DEVELOPMENT.md` 2장, `docs/CONVENTIONS.md` 3장   |
+| 패키지를 추가하거나 도구를 바꿀 때                                                                                                    | `docs/ARCHITECTURE.md` 7장                             |
+| 파일을 추가·이동하거나 이름을 바꿀 때                                                                                                 | `docs/ARCHITECTURE.md` 1장                             |
+| 페이지·레이아웃·`proxy.ts`를 추가하거나 고칠 때                                                                                       | `docs/ARCHITECTURE.md` 2장                             |
+| `shared/api`, React Query 훅, `queryKeys`를 만들거나 고칠 때                                                                          | `docs/ARCHITECTURE.md` 3장                             |
+| 로그인·세션·`/api/auth`·`authStore`를 다룰 때                                                                                         | `docs/ARCHITECTURE.md` 4장, `docs/CONVENTIONS.md` 3장  |
+| Supabase 테이블·RLS·RPC·Storage, `supabase/sql/`을 다룰 때                                                                            | `docs/ARCHITECTURE.md` 5장, `docs/CONVENTIONS.md` 3장  |
+| 데모 페이지나 `shared/mock`을 고칠 때, 데모에서 재사용하는 feature UI를 고칠 때                                                       | `docs/ARCHITECTURE.md` 6장                             |
+| `src/`의 TypeScript 코드를 만들거나 고칠 때                                                                                           | `docs/CONVENTIONS.md` 1장                              |
+| 컴포넌트(`*.tsx`)나 훅을 만들거나 고칠 때                                                                                             | `docs/CONVENTIONS.md` 2장, `docs/DESIGN.md` 1~4장, 6장 |
+| `shared/styles`(색상·타이포·z-index 토큰)를 고칠 때                                                                                   | `docs/DESIGN.md` 1장, 2장                              |
+| 사용자에게 보이는 문구를 쓰거나 고칠 때 (`messages.ts` 포함)                                                                          | `docs/DESIGN.md` 5장                                   |
+| 테스트나 Jest 설정을 고칠 때, 테스트가 필요한 코드를 추가할 때                                                                        | `docs/CONVENTIONS.md` 4장                              |
+| 커밋을 요청받았을 때, PR 제목·본문을 쓸 때                                                                                            | `docs/CONVENTIONS.md` 5장                              |
+| 파일을 수정하기 전, push를 요청받았을 때                                                                                              | `docs/CONVENTIONS.md` 6장                              |
+| 코드 리뷰를 요청받았을 때                                                                                                             | `docs/styleguide.md`                                   |
+| 커서 페이지네이션, 좋아요 낙관적 업데이트, 상품 상세 뒤로가기·LCP, 입장 코드 RLS, SEO 메타데이터, 테스트 러너와 관련된 코드를 고칠 때 | `docs/troubleshooting/`의 해당 문서                    |
+
+- 코드·구조·디자인 규칙은 위 문서에만 적고 이 파일에는 적지 않는다.
+- 문서의 장을 추가하거나 번호를 바꾸면 이 표도 함께 고친다.
