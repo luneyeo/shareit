@@ -146,5 +146,31 @@ describe("useToggleProductLike", () => {
       await waitFor(() => expect(mockLike).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(getLiked()).toBe(true));
     });
+
+    it("요청이 모두 실패하면 앞 요청의 미저장 값이 아니라 확정된 서버 상태로 롤백한다", async () => {
+      mockLike.mockRejectedValue(new Error("network"));
+      mockUnlike.mockRejectedValue(new Error("network"));
+      const { result, getLiked } = setup(false);
+
+      act(() => result.current.mutate(true)); // A: 좋아요 (실패)
+      act(() => result.current.mutate(false)); // B: 취소 (실패). B가 본 캐시 값은 A의 미저장 true
+
+      await waitFor(() => expect(mockUnlike).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      // 두 쓰기가 모두 실패했으므로 DB는 초기값(false) 그대로다.
+      expect(getLiked()).toBe(false);
+    });
+
+    it("앞 요청만 성공하고 마지막 요청이 실패하면 앞 요청이 저장한 상태로 롤백한다", async () => {
+      mockLike.mockResolvedValue();
+      mockUnlike.mockRejectedValue(new Error("network"));
+      const { result, getLiked } = setup(false);
+
+      act(() => result.current.mutate(true)); // A: 좋아요 (성공 → DB true)
+      act(() => result.current.mutate(false)); // B: 취소 (실패)
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(getLiked()).toBe(true);
+    });
   });
 });
