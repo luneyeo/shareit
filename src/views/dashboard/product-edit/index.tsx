@@ -13,6 +13,7 @@ import { PRODUCT_MESSAGE } from "@/features/dashboard/constants/messages";
 import { toast } from "@/shared/ui/feedback";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 import LoadingOverlay from "@/shared/ui/overlay/loading/LoadingOverlay";
+import { getPreviousInAppPathname } from "@/shared/utils/getPreviousInAppPathname";
 
 /**
  * 조회한 상품을 수정 폼의 초기값으로 변환한다.
@@ -70,12 +71,15 @@ export function ProductEditPage() {
       await updateProduct({ productId, ...rest, imageUrl: finalImageUrl });
 
       // 성공: 상세 페이지가 준비될 때까지 오버레이를 유지하도록 이동을 전환으로 감싼다.
-      // NOTE: 상세로 replace하면 기록에 상세가 두 번 쌓여(상세 → 상세) 상세의 뒤로가기가 같은 페이지로 돌아간다.
-      // 수정 페이지는 항상 상세에서 push로 진입하므로, back으로 원래 상세 기록에 돌아간다.
+      // NOTE: 상세에서 들어왔다면 back으로 원래 상세 기록에 돌아간다. (replace하면 기록에 상세가 두 번 쌓여
+      // 상세의 뒤로가기가 같은 페이지로 돌아간다.) 수정 URL로 직접 들어와 이전 기록이 상세가 아니면
+      // back이 이동하지 않거나 엉뚱한 곳으로 가므로 상세 경로로 replace한다.
       // (수정 결과는 useUpdateProduct의 캐시 무효화로 상세에 반영된다.)
       toast.success(PRODUCT_MESSAGE.UPDATE.SUCCESS);
+      const detailPath = `/dashboard/${dashboardId}/product/${productId}`;
       startTransition(() => {
-        router.back();
+        if (getPreviousInAppPathname() === detailPath) router.back();
+        else router.replace(detailPath);
       });
     } catch (error) {
       console.error(error);

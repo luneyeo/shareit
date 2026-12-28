@@ -15,6 +15,7 @@ import ProductDetailContent from "@/features/dashboard/product-detail/ui/Product
 import ProductDetailSkeleton from "@/features/dashboard/product-detail/ui/ProductDetailSkeleton";
 import ProductDetailTopBar from "@/features/dashboard/product-detail/ui/ProductDetailTopBar";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
+import { getPreviousInAppPathname } from "@/shared/utils/getPreviousInAppPathname";
 
 /**
  * 대시보드 내 개별 상품 상세 페이지 컴포넌트
@@ -41,9 +42,9 @@ export function ProductPage() {
   };
 
   // 대시보드·좋아요 목록 등 들어온 곳으로 돌아간다.
-  // 링크로 바로 열어 이전 기록이 없으면(새 탭) 앱 밖으로 나가지 않도록 그룹 대시보드로 보낸다.
+  // 앱 안에 이전 기록이 없으면(새 탭·외부 링크로 진입, Navigation API 미지원) 그룹 대시보드로 보낸다.
   const handleBack = () => {
-    if (window.history.length > 1) {
+    if (getPreviousInAppPathname()) {
       router.back();
       return;
     }
