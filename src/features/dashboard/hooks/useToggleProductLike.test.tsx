@@ -26,7 +26,18 @@ const setup = (initialLiked: boolean) => {
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),
   });
-  return { result, getLiked: () => queryClient.getQueryData<boolean>(LIKE_KEY) };
+  return { result, queryClient, getLiked: () => queryClient.getQueryData<boolean>(LIKE_KEY) };
+};
+
+/** 테스트에서 응답 시점을 직접 정하기 위한 지연 Promise. */
+const deferred = () => {
+  let resolve!: () => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
 };
 
 describe("useToggleProductLike", () => {
@@ -68,5 +79,72 @@ describe("useToggleProductLike", () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(getLiked()).toBe(false);
+  });
+
+  describe("같은 상품에 요청이 겹칠 때", () => {
+    it("앞 요청이 끝난 뒤에 다음 요청을 보내, 마지막으로 누른 상태가 서버에 남는다", async () => {
+      const like = deferred();
+      mockLike.mockReturnValue(like.promise);
+      mockUnlike.mockResolvedValue();
+      const { result, getLiked } = setup(false);
+
+      act(() => result.current.mutate(true)); // A: 좋아요
+      act(() => result.current.mutate(false)); // B: 취소
+
+      await waitFor(() => expect(mockLike).toHaveBeenCalledTimes(1));
+      // A가 끝나기 전에는 B(delete)를 보내지 않는다. (B가 먼저 적용되면 A의 insert가 남는다)
+      expect(mockUnlike).not.toHaveBeenCalled();
+      // 화면은 기다리지 않고 마지막으로 누른 상태를 보여준다.
+      expect(getLiked()).toBe(false);
+
+      await act(async () => like.resolve());
+
+      await waitFor(() => expect(mockUnlike).toHaveBeenCalledTimes(1));
+      expect(mockLike.mock.invocationCallOrder[0]).toBeLessThan(
+        mockUnlike.mock.invocationCallOrder[0]
+      );
+      await waitFor(() => expect(getLiked()).toBe(false));
+    });
+
+    it("마지막 요청이 끝났을 때만 서버 값으로 재조회한다", async () => {
+      const like = deferred();
+      const unlike = deferred();
+      mockLike.mockReturnValue(like.promise);
+      mockUnlike.mockReturnValue(unlike.promise);
+      const { result, queryClient } = setup(false);
+      const invalidateSpy = jest.spyOn(queryClient, "invalidateQueries");
+
+      act(() => result.current.mutate(true));
+      act(() => result.current.mutate(false));
+
+      // A가 끝나도 B가 남아 있으므로 재조회하지 않는다. (중간 결과로 하트가 깜빡이지 않게)
+      await act(async () => like.resolve());
+      await waitFor(() => expect(mockUnlike).toHaveBeenCalledTimes(1));
+      expect(invalidateSpy).not.toHaveBeenCalled();
+
+      await act(async () => unlike.resolve());
+      await waitFor(() =>
+        expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.likes.status("p1") })
+      );
+    });
+
+    it("중간 요청이 실패해도 뒤에 누른 상태를 롤백으로 덮어쓰지 않는다", async () => {
+      const firstLike = deferred();
+      mockLike.mockReturnValueOnce(firstLike.promise).mockResolvedValue();
+      mockUnlike.mockResolvedValue();
+      const { result, getLiked } = setup(false);
+
+      act(() => result.current.mutate(true)); // A: 좋아요 (실패 예정)
+      act(() => result.current.mutate(false)); // B: 취소
+      act(() => result.current.mutate(true)); // C: 좋아요
+      await waitFor(() => expect(getLiked()).toBe(true));
+
+      // A 실패 시점엔 B·C가 남아 있으므로, A 이전 값(false)으로 되돌리지 않는다.
+      await act(async () => firstLike.reject(new Error("network")));
+      expect(getLiked()).toBe(true);
+
+      await waitFor(() => expect(mockLike).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(getLiked()).toBe(true));
+    });
   });
 });

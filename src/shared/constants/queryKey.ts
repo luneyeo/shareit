@@ -35,5 +35,7 @@ export const queryKeys = {
      * status와 같은 이유로 userId를 넣지 않으며, 계정 변경 시 AuthCacheCleaner가 캐시를 비운다.
      */
     list: ["likes", "list"] as const,
+    /** 특정 상품의 좋아요 토글 mutationKey. 같은 상품에 진행 중인 토글 요청 수를 셀 때 쓴다. */
+    toggle: (productId: string) => ["likes", "toggle", productId] as const,
   },
 } as const;
