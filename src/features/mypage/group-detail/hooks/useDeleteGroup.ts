@@ -22,6 +22,8 @@ export function useDeleteGroup() {
     mutationFn: deleteGroup,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.my(userId) });
+      // 그룹 삭제 시 상품도 CASCADE로 지워지므로 좋아요 목록에서도 빠지도록 함께 무효화한다.
+      queryClient.invalidateQueries({ queryKey: queryKeys.likes.list });
     },
   });
 }
