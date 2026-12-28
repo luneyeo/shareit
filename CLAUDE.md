@@ -31,6 +31,6 @@
 
 ## 2. 작업 규칙과 문서 안내
 
-구조, 데이터, 인증, 기술 스택은 `docs/ARCHITECTURE.md`, 명령어와 환경 변수는 `docs/DEVELOPMENT.md`, 디자인과 문구는 `docs/DESIGN.md`, 코드·테스트·커밋·브랜치 규칙은 `docs/CONVENTIONS.md`, 코드 리뷰 기준은 `docs/styleguide.md`에 있습니다. 테이블 스키마 등 설계 배경은 README에 링크된 GitHub Wiki에 있습니다. 작업 규칙과, 어떤 상황에 어떤 문서를 읽을지는 아래 파일을 따릅니다.
+구조, 데이터, 인증, 기술 스택은 `docs/ARCHITECTURE.md`, 명령어·환경 변수·커밋·PR·브랜치 규칙은 `docs/DEVELOPMENT.md`, 디자인과 문구는 `docs/DESIGN.md`, 코드·보안·테스트 규칙은 `docs/CONVENTIONS.md`, 코드 리뷰 기준은 `docs/styleguide.md`에 있습니다. 테이블 스키마 등 설계 배경은 README에 링크된 GitHub Wiki에 있습니다. 작업 규칙과, 어떤 상황에 어떤 문서를 읽을지는 아래 파일을 따릅니다.
 
 @AGENTS.md

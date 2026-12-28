@@ -27,7 +27,7 @@ AI 에이전트의 작업 규칙과, 상황별로 읽을 문서를 정한다. �
    - 검증 로직 추가는 잘못된 입력에 대한 테스트를 먼저 쓴다.
    - 리팩터링은 바꾸기 전과 후에 테스트가 모두 통과하는지 확인한다.
    - 코드를 바꿨으면 작업을 끝내기 전에 `pnpm lint && pnpm format:check && pnpm build && pnpm exec tsc --noEmit && pnpm test`를 실행하고 결과를 보고한다. 실패한 항목이 있으면 숨기지 말고 출력과 함께 보고한다. 문서만 바꿨으면 `pnpm format:check`만 실행한다.
-8. **커밋은 요청받았을 때만**: 사용자가 요청하기 전에는 커밋하거나 push하지 않는다. 작업이 끝나면 변경을 커밋 전 상태로 두고 보고한다. 커밋을 요청받으면 `docs/CONVENTIONS.md` 5장에 따라 의미 있는 단위로 나눈다.
+8. **커밋은 요청받았을 때만**: 사용자가 요청하기 전에는 커밋하거나 push하지 않는다. 작업이 끝나면 변경을 커밋 전 상태로 두고 보고한다. 커밋을 요청받으면 `docs/DEVELOPMENT.md` 3장에 따라 의미 있는 단위로 나눈다.
 9. **추측 금지**: 요구사항이 모호하거나 `AGENTS.md`, `CLAUDE.md`, `docs/`의 문서와 충돌하면 추측하지 말고 질문한다. DB 스키마·RLS처럼 저장소 밖(Supabase)에 있는 것은 확인할 수 없으면 확인할 수 없다고 말한다.
 10. **문서 동기화**: 구조, 명령어, 규칙이 바뀌면 `AGENTS.md`, `CLAUDE.md`, `docs/` 중 해당 문서도 함께 수정한다. 문서를 추가하거나 이름을 바꾸면 2장의 표와 README의 문서 안내도 맞춘다. `docs/styleguide.md`를 바꾸면 `.coderabbit.yaml`이 그 파일을 리뷰 기준으로 읽는다는 점을 함께 보고한다.
 
@@ -62,8 +62,8 @@ AI 에이전트의 작업 규칙과, 상황별로 읽을 문서를 정한다. �
 | `shared/styles`(색상·타이포·z-index 토큰)를 고칠 때                                                                                   | `docs/DESIGN.md` 1장, 2장                              |
 | 사용자에게 보이는 문구를 쓰거나 고칠 때 (`messages.ts` 포함)                                                                          | `docs/DESIGN.md` 5장                                   |
 | 테스트나 Jest 설정을 고칠 때, 테스트가 필요한 코드를 추가할 때                                                                        | `docs/CONVENTIONS.md` 4장                              |
-| 커밋을 요청받았을 때, PR 제목·본문을 쓸 때                                                                                            | `docs/CONVENTIONS.md` 5장                              |
-| 파일을 수정하기 전, push를 요청받았을 때                                                                                              | `docs/CONVENTIONS.md` 6장                              |
+| 커밋을 요청받았을 때, PR 제목·본문을 쓸 때                                                                                            | `docs/DEVELOPMENT.md` 3장                              |
+| 파일을 수정하기 전, push를 요청받았을 때                                                                                              | `docs/DEVELOPMENT.md` 4장                              |
 | 코드 리뷰를 요청받았을 때                                                                                                             | `docs/styleguide.md`                                   |
 | 커서 페이지네이션, 좋아요 낙관적 업데이트, 상품 상세 뒤로가기·LCP, 입장 코드 RLS, SEO 메타데이터, 테스트 러너와 관련된 코드를 고칠 때 | `docs/troubleshooting/`의 해당 문서                    |
 
