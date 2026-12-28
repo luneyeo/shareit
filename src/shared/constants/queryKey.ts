@@ -22,4 +22,20 @@ export const queryKeys = {
     detail: (dashboardId: string, productId: string) =>
       ["products", "detail", dashboardId, productId] as const,
   },
+  likes: {
+    /** 좋아요 도메인 전체 무효화용 루트 키 */
+    all: ["likes"] as const,
+    /**
+     * 특정 상품에 대한 현재 사용자의 좋아요 여부.
+     * 서버 프리페치와 첫 렌더의 키를 맞추기 위해 userId를 넣지 않는다.
+     */
+    status: (productId: string) => ["likes", "status", productId] as const,
+    /**
+     * 현재 사용자가 좋아요한 상품 목록. (마이페이지)
+     * status와 같은 이유로 userId를 넣지 않으며, 계정 변경 시 AuthCacheCleaner가 캐시를 비운다.
+     */
+    list: ["likes", "list"] as const,
+    /** 특정 상품의 좋아요 토글 mutationKey. 같은 상품에 진행 중인 토글 요청 수를 셀 때 쓴다. */
+    toggle: (productId: string) => ["likes", "toggle", productId] as const,
+  },
 } as const;
