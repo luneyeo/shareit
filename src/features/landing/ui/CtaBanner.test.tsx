@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthError } from "@supabase/supabase-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AUTH_MESSAGE } from "@/features/auth/constants/messages";
+import { INVITE_MESSAGE } from "@/shared/constants/messages";
 import { getSessionUserId } from "@/shared/api/auth/getSessionUserId";
 import { InvalidInviteCodeError, joinGroup } from "@/shared/api/group/joinGroup";
 import { toast } from "@/shared/ui/feedback";
@@ -39,7 +39,7 @@ describe("CtaBanner 초대 코드 제출", () => {
 
     submitCode("BADCODE");
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(AUTH_MESSAGE.INVITE.JOIN.INVALID));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(INVITE_MESSAGE.JOIN.INVALID));
     expect(mockPush).not.toHaveBeenCalled();
   });
 
@@ -49,7 +49,7 @@ describe("CtaBanner 초대 코드 제출", () => {
 
     submitCode("GOOD");
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(AUTH_MESSAGE.INVITE.JOIN.ERROR));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(INVITE_MESSAGE.JOIN.ERROR));
     expect(mockPush).not.toHaveBeenCalled();
   });
 

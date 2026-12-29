@@ -18,11 +18,11 @@ type NavigationApi = {
  * if (getPreviousInAppPathname()) router.back();
  * else router.replace(fallbackHref);
  */
-export const getPreviousInAppPathname = (): string | null => {
+export function getPreviousInAppPathname(): string | null {
   const { navigation } = window as Window & { navigation?: NavigationApi };
   const currentIndex = navigation?.currentEntry?.index ?? 0;
   if (!navigation || currentIndex <= 0) return null;
 
   const previousUrl = navigation.entries()[currentIndex - 1]?.url;
   return previousUrl ? new URL(previousUrl).pathname : null;
-};
+}

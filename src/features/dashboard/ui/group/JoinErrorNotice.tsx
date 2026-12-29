@@ -3,11 +3,11 @@
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "@/shared/ui/feedback";
-import { AUTH_MESSAGE } from "@/features/auth/constants/messages";
+import { INVITE_MESSAGE } from "@/shared/constants/messages";
 
 const JOIN_ERROR_MESSAGES: Record<string, string> = {
-  invalid: AUTH_MESSAGE.INVITE.JOIN.INVALID,
-  error: AUTH_MESSAGE.INVITE.JOIN.ERROR,
+  invalid: INVITE_MESSAGE.JOIN.INVALID,
+  error: INVITE_MESSAGE.JOIN.ERROR,
 };
 
 /**

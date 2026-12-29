@@ -7,7 +7,7 @@ import InputDialog from "@/shared/ui/dialog/InputDialog";
 import { toast } from "@/shared/ui/feedback";
 import InviteCodeDialog from "@/features/dashboard/ui/InviteCodeDialog";
 import { useCreateGroup } from "@/features/dashboard/hooks/useCreateGroup";
-import { useJoinGroup } from "@/features/dashboard/hooks/useJoinGroup";
+import { useJoinGroup } from "@/shared/hooks/useJoinGroup";
 import { InvalidInviteCodeError } from "@/shared/api/group/joinGroup";
 import { useUpdateGroupName } from "@/features/dashboard/hooks/useUpdateGroupName";
 import { GROUP_MESSAGE } from "@/features/dashboard/constants/messages";

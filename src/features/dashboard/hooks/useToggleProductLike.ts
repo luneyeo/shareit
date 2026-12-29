@@ -23,7 +23,7 @@ import { useAuthStore } from "@/shared/store/authStore";
  * const { mutate: toggleLike } = useToggleProductLike(productId);
  * toggleLike(!isLiked, { onError: () => toast.error(PRODUCT_MESSAGE.LIKE.ERROR) });
  */
-export const useToggleProductLike = (productId: string) => {
+export function useToggleProductLike(productId: string) {
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const queryKey = queryKeys.likes.status(productId);
@@ -85,4 +85,4 @@ export const useToggleProductLike = (productId: string) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.likes.list });
     },
   });
-};
+}

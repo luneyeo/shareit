@@ -11,6 +11,6 @@ import { twMerge } from "tailwind-merge";
  * cn('px-2 py-1', isActive && 'bg-blue-500')
  * cn('px-2', 'px-4') // → 'px-4'
  */
-export const cn = (...inputs: ClassValue[]) => {
+export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
-};
+}

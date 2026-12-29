@@ -2,7 +2,7 @@ import Image from "next/image";
 import TagChip from "@/shared/ui/tag-chip/TagChip";
 import Avatar from "@/shared/ui/avatar/Avatar";
 import ImagePlaceholder from "@/shared/ui/image-placeholder/ImagePlaceholder";
-import type { ProductDetail } from "@/features/dashboard/types";
+import type { ProductDetail } from "@/shared/api/product/types";
 import { formatPrice } from "@/shared/utils/formatPrice";
 
 type ProductCardProps = Pick<ProductDetail, "prdName" | "price" | "imageUrl" | "tag" | "userId">;

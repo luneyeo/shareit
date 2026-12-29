@@ -11,10 +11,10 @@ import { createClient } from "@/shared/lib/supabase/client";
  * @example
  * const { data: isLiked = false } = useProductLiked(productId);
  */
-export const useProductLiked = (productId: string) => {
+export function useProductLiked(productId: string) {
   return useQuery({
     queryKey: queryKeys.likes.status(productId),
     queryFn: () => getProductLiked(createClient(), productId),
     enabled: !!productId,
   });
-};
+}

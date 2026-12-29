@@ -35,6 +35,7 @@ AI 에이전트용 코드·보안·테스트 규칙. 어떤 장을 읽을지는 
 
 - 컴포넌트·훅·API 함수·유틸은 모두 함수 선언문으로 쓴다(`export function useGroupProducts()`, `export async function createGroup()`).
   - 예외: zustand store처럼 함수가 돌려준 값을 담을 때(`export const useAuthStore = create(...)`), 컴포넌트 안의 이벤트 핸들러·콜백(`const handleSubmit = () => {}`)은 화살표 함수로 쓴다.
+  - export하지 않고 그 파일 안에서만 쓰는 보조 함수는 화살표 함수로 써도 된다(`const matchesRoute = (pathname, route) => ...`).
 - `features`·`shared/ui` 컴포넌트는 `export default function`으로 내보낸다.
 - `views`의 페이지는 named export(`export function ProductPage()`)로 쓰고, `app`의 `page.tsx`에서 가져와 default로 내보낸다.
 
