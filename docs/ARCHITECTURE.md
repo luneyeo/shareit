@@ -24,6 +24,8 @@ supabase/sql/  # RLS 정책, RPC 함수, 트리거, 뷰 SQL
   - 레이아웃은 라우트 그룹마다 공통 화면 요소(탭바, 데모 하단 CTA)와 Provider를 조립한다. 페이지마다 같은 요소를 반복해 넣지 않기 위해서다.
 - feature 안은 `ui`, `hooks`, `constants`, `types` 폴더로 나눈다. 하위 화면이 크면 `features/<feature>/<sub>/`(예: `dashboard/product-detail`)로 한 단계 더 나눈다.
 - 다른 feature의 코드를 import하지 않는다. 두 feature 이상에서 쓸 코드가 생기면 `shared`로 내린다.
+  - 도메인 UI·React Query 훅·문구도 마찬가지다.
+  - 원래 feature 코드에 많이 기대는 코드는 옮기지 말고 `views`에서 조립해 넘긴다. 의존 코드까지 `shared`로 끌려 내려가지 않게 하기 위해서다.
 - barrel(`index.ts`)은 함께 쓰는 컴포넌트 묶음(`shared/ui/dropdown`, `shared/ui/feedback` 등)과 아이콘(`shared/assets/icons`)에만 둔다. barrel이 있는 폴더는 barrel을 통해 import하고, 없는 폴더는 파일을 바로 import한다.
 - SVG 아이콘을 추가할 때는 `shared/assets/icons`에 kebab-case로 두고 `index.ts`에 export를 추가한다. SVGR로 컴포넌트처럼 import한다.
 
@@ -32,7 +34,7 @@ supabase/sql/  # RLS 정책, RPC 함수, 트리거, 뷰 SQL
 1. Supabase를 직접 부르는 함수 → `shared/api/<도메인>/`
 2. 그 함수를 감싸는 React Query 훅 → `features/<feature>/hooks/`
 3. 한 도메인 화면에서만 쓰는 UI·상수 → `features/<feature>/`
-4. 도메인을 모르는 공통 UI·훅·유틸 → `shared/ui`, `shared/hooks`, `shared/utils`
+4. 도메인을 모르는 공통 UI·훅·유틸, 두 feature 이상에서 쓰는 도메인 UI·훅·문구 → `shared/ui`, `shared/hooks`, `shared/utils`, `shared/constants`
 5. 라우트 파라미터를 읽고 feature를 조립하는 페이지 → `views/`
 6. URL, `metadata`, 서버 프리페치 → `app/`
 
@@ -60,10 +62,10 @@ supabase/sql/  # RLS 정책, RPC 함수, 트리거, 뷰 SQL
 
 ## 3. 데이터 계층
 
-적용: `src/shared/api/**`, `src/features/**/hooks`, `src/shared/constants/queryKey.ts`, 조회·변경 코드
+적용: `src/shared/api/**`, `src/features/**/hooks`, `src/shared/hooks`, `src/shared/constants/queryKey.ts`, 조회·변경 코드
 
 - Supabase를 직접 부르는 함수는 `shared/api/<도메인>/`에 둔다. 맞는 도메인 폴더가 없으면 새로 만든다. 이름은 `use` 없이 동사형(`createGroup`, `getMyGroups`)으로 짓는다.
-- 이 함수를 감싸는 React Query 훅은 `features/<feature>/hooks/`에 두고 `use*`로 짓는다(`useCreateGroup`). 컴포넌트에서 API 함수를 직접 부르지 않고 훅을 거친다.
+- 이 함수를 감싸는 React Query 훅은 `features/<feature>/hooks/`에 두고 `use*`로 짓는다(`useCreateGroup`). 두 feature 이상에서 쓰는 훅은 `shared/hooks/`에 둔다(§1). 컴포넌트에서 API 함수를 직접 부르지 않고 훅을 거친다.
 - 새 조회·변경에는 `shared/constants/queryKey.ts`의 `queryKeys`에 도메인별 키를 먼저 추가한다. 훅·컴포넌트에 키 배열을 직접 쓰지 않는다.
   - 응답이 사용자마다 다르면 키에 `userId`를 넣는다.
   - 서버 프리페치와 키를 맞춰야 해서 `userId`를 넣을 수 없으면, 계정이 바뀔 때 `AuthCacheCleaner`가 캐시를 비우는 것에 맡긴다(§4).

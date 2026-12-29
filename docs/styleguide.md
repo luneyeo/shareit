@@ -41,7 +41,7 @@
 | `shared/`   | 공용 UI 컴포넌트, API 레이어, 공통 유틸리티              |
 
 - **[필수] 의존성 방향 검증**: `shared`가 `features`/`views`/`app`을 import하는 역참조·순환 의존이 있는지 항상 검사하고 발견 시 반드시 지적한다.
-- **[권장] feature 간 의존 금지**: 한 feature가 다른 feature(`features/a` → `features/b`)를 import하면, 함께 쓰는 코드를 `shared`로 내릴 것을 제안한다.
+- **[권장] feature 간 의존 금지**: 한 feature가 다른 feature(`features/a` → `features/b`)를 import하면, 함께 쓰는 코드를 `shared`로 내릴 것을 제안한다. 옮길 코드가 원래 feature의 다른 코드에 많이 기대면, `views`에서 호출해 값·핸들러를 넘기도록 제안한다.
 - **[필수] 라우트 파일의 클라이언트 지시어**: `app`의 `page.tsx`·`layout.tsx`에 `"use client"`가 붙어 있으면 지적하고, 클라이언트 로직을 `views`·`features`로 내릴 것을 제안한다. (Next.js가 요구하는 `error.tsx`, `global-error.tsx`는 예외)
 - **[필수] 단일 책임 원칙(SRP)**: 함수와 컴포넌트는 하나의 책임만 가져야 한다. 컴포넌트가 비대해졌다면 UI/로직 분리 또는 컴포넌트 분해를 제안한다.
 - **[권장] 패턴 공통화**: 동일한 코드 패턴이나 UI 구조가 2회 이상 반복되면 `shared` 또는 해당 레이어의 공통 컴포넌트로 승격할 것을 제안한다.
@@ -84,7 +84,7 @@ DB(Supabase) 접근 로직과 React Query 훅은 역할과 위치를 분리한�
 - **[권장] 배럴 파일**: 아이콘은 `shared/assets/icons/index.ts`에서 내보내 `import { IcPlus } from '@/shared/assets/icons'` 형태로 쓴다. barrel은 아이콘과 함께 쓰는 컴포넌트 묶음(`shared/ui/dropdown` 등)에만 두고, 그 외 폴더에 새로 만들면 지적한다.
 - **[필수] 스타일링 단일화**: 스타일링은 Tailwind CSS v4만 사용한다. 인라인 스타일이나 다른 CSS-in-JS 라이브러리 혼용을 발견하면 반드시 지적한다.
 - **[권장] 디자인 토큰**: 색상은 `shared/styles/colors.css`의 토큰 클래스(`bg-primary-600`)를 먼저 쓴다. 토큰에 있는 색을 임의 값(`bg-[#fd7e35]`)으로 쓰면 토큰으로 바꿀 것을 제안한다. z-index는 숫자 대신 `z-index.css`의 토큰을 쓴다.
-- **[권장] 문구 상수화**: 사용자에게 보이는 안내·에러 문구를 컴포넌트에 직접 쓰면 `features/<feature>/constants/messages.ts`로 옮길 것을 제안한다.
+- **[권장] 문구 상수화**: 사용자에게 보이는 안내·에러 문구를 컴포넌트에 직접 쓰면 `features/<feature>/constants/messages.ts`(두 feature 이상에서 쓰면 `shared/constants/messages.ts`)로 옮길 것을 제안한다.
 - **[권장] 상태 처리**: 데이터를 불러오는 화면에 로딩(스켈레톤)·에러(다시 시도)·빈 상태 중 빠진 것이 있으면 지적한다.
 - **[필수] 기본 글씨 색상**: 전역 기본 텍스트 색상은 `gray-900`(`global.css`의 `body { color }`)으로 지정돼 있다. 부모에서 색상을 재정의하지 않는 한 `text-gray-900`는 중복이므로 붙이지 않는다. 발견 시 제거를 제안한다. (다른 색으로 덮은 영역 안에서 `gray-900`으로 되돌려야 하는 경우는 예외)
 - **[필수] 시맨틱 마크업**: 의미 없는 `<div>`/`<span>` 남용을 지적하고, `<article>`, `<section>`, `<nav>`, `<footer>` 등 시맨틱 태그 사용과 `h1~h6` 헤딩 계층의 논리적 흐름을 검증한다.
