@@ -1,11 +1,9 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import {
-  GroupDetailHero,
-  GroupManageSection,
-  GroupStatsCard,
-} from "@/features/mypage/group-detail/ui";
+import GroupDetailHero from "@/features/mypage/group-detail/ui/GroupDetailHero";
+import GroupManageSection from "@/features/mypage/group-detail/ui/GroupManageSection";
+import GroupStatsCard from "@/features/mypage/group-detail/ui/GroupStatsCard";
 import BackHeader from "@/shared/ui/back-header/BackHeader";
 import Divider from "@/shared/ui/divider/Divider";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";

@@ -3,7 +3,7 @@
 import LogoutButton from "@/features/auth/ui/LogoutButton";
 import { useGroupDialog } from "@/features/dashboard/hooks/useGroupDialog";
 import { useMyPageSections } from "@/features/mypage/hooks/useMyPageSections";
-import { MyPageSection } from "@/features/mypage/ui";
+import MyPageSection from "@/features/mypage/ui/MyPageSection";
 import Divider from "@/shared/ui/divider/Divider";
 import PageHeader from "@/shared/ui/page-header/PageHeader";
 

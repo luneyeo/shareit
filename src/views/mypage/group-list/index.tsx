@@ -2,7 +2,9 @@
 
 import { useGroupDialog } from "@/features/dashboard/hooks/useGroupDialog";
 import { useGroupFilter } from "@/features/mypage/group-list/hooks/useGroupFilter";
-import { GroupFilterTabs, GroupListItem, GroupListSkeleton } from "@/features/mypage/group-list/ui";
+import GroupFilterTabs from "@/features/mypage/group-list/ui/GroupFilterTabs";
+import GroupListItem from "@/features/mypage/group-list/ui/GroupListItem";
+import GroupListSkeleton from "@/features/mypage/group-list/ui/GroupListSkeleton";
 import BackHeader from "@/shared/ui/back-header/BackHeader";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 

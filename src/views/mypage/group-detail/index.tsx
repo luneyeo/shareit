@@ -7,13 +7,11 @@ import { useGroupDialog } from "@/features/dashboard/hooks/useGroupDialog";
 import { useDeleteGroup } from "@/features/mypage/group-detail/hooks/useDeleteGroup";
 import { useGroupDetail } from "@/features/mypage/group-detail/hooks/useGroupDetail";
 import { useLeaveGroup } from "@/features/mypage/group-detail/hooks/useLeaveGroup";
-import {
-  GroupDetailHero,
-  GroupDetailSkeleton,
-  GroupManageSection,
-  GroupRemoveDialog,
-  GroupStatsCard,
-} from "@/features/mypage/group-detail/ui";
+import GroupDetailHero from "@/features/mypage/group-detail/ui/GroupDetailHero";
+import GroupDetailSkeleton from "@/features/mypage/group-detail/ui/GroupDetailSkeleton";
+import GroupManageSection from "@/features/mypage/group-detail/ui/GroupManageSection";
+import GroupRemoveDialog from "@/features/mypage/group-detail/ui/GroupRemoveDialog";
+import GroupStatsCard from "@/features/mypage/group-detail/ui/GroupStatsCard";
 import BackHeader from "@/shared/ui/back-header/BackHeader";
 import Divider from "@/shared/ui/divider/Divider";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
