@@ -7,4 +7,6 @@
  * formatPrice(1000000) // "1,000,000"
  * ```
  */
-export const formatPrice = (price: number): string => price.toLocaleString("ko-KR");
+export function formatPrice(price: number): string {
+  return price.toLocaleString("ko-KR");
+}
