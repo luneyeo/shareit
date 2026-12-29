@@ -106,8 +106,9 @@ DB(Supabase) 접근 로직과 React Query 훅은 역할과 위치를 분리한�
 - **[필수] 절대 경로**: 다른 슬라이스·레이어를 `../../` 같은 상대 경로로 가져오면 `@/` 절대 경로로 바꿀 것을 제안한다. 같은 컴포넌트 묶음 안(예: `shared/ui/dropdown/common` ↔ `shared/ui/dropdown/select`)의 상대 경로는 허용한다.
 - **[권장] 가독성**: 조건문/반복문의 3단계 이상 중첩을 피하고, 조기 리턴(Early Return)을 적극 제안한다.
 - **[필수] 함수 선언 방식**:
-  - Next.js 페이지 컴포넌트, 일반 React 컴포넌트, 커스텀 훅, 유틸리티, 일반 헬퍼 함수 → 함수 선언식 (`export default function Header() {}`, `export function calculateTotal() {}`)
+  - Next.js 페이지 컴포넌트, 일반 React 컴포넌트, 커스텀 훅, 유틸리티, export하는 헬퍼 함수 → 함수 선언식 (`export default function Header() {}`, `export function calculateTotal() {}`)
   - 예외: zustand store처럼 함수가 돌려준 값을 담는 경우, 컴포넌트 내부 이벤트 핸들러·콜백 → 화살표 함수 (`const handleSubmit = () => {}`)
+  - export하지 않고 그 파일 안에서만 쓰는 보조 함수 → 화살표 함수도 허용 (`const matchesRoute = (pathname, route) => ...`)
 - **[필수] 디버그 코드 제거**: `console.log`가 남아 있으면 지적한다. 로그가 필요하면 `console.error`·`console.warn`만 쓴다.
 - **[필수] 환경 변수 노출**: 토큰·비밀 키 등 브라우저에 노출하면 안 되는 값에 `NEXT_PUBLIC_` 접두사가 붙어 있으면 반드시 지적한다.
 
