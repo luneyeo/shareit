@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs";
 import ProductCard from "./ProductCard";
 
 const meta: Meta<typeof ProductCard> = {
-  title: "Features/Dashboard/ProductCard",
+  title: "Shared/ProductCard",
   component: ProductCard,
   tags: ["autodocs"],
 };

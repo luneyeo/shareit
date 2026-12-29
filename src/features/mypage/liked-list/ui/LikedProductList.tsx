@@ -5,8 +5,8 @@ import EmptyState from "@/shared/ui/empty-state/EmptyState";
 import LinkLoadingOverlay from "@/shared/ui/overlay/loading/LinkLoadingOverlay";
 import { useInfiniteScroll } from "@/shared/hooks/useInfiniteScroll";
 import { useDelayedLoading } from "@/shared/hooks/useDelayedLoading";
-import ProductCard from "@/features/dashboard/ui/product/ProductCard";
-import ProductListSkeleton from "@/features/dashboard/ui/product/ProductListSkeleton";
+import ProductCard from "@/shared/ui/product-card/ProductCard";
+import ProductListSkeleton from "@/shared/ui/product-card/ProductListSkeleton";
 import { useLikedProducts } from "@/features/mypage/liked-list/hooks/useLikedProducts";
 
 /**

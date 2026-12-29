@@ -8,7 +8,7 @@ import DashboardFab from "@/features/dashboard/ui/DashboardFab";
 import GroupDropdown from "@/features/dashboard/ui/group/GroupDropdown";
 import JoinErrorNotice from "@/features/dashboard/ui/group/JoinErrorNotice";
 import ProductList from "@/features/dashboard/ui/product/ProductList";
-import { useMyGroupList } from "@/features/dashboard/hooks/useMyGroupList";
+import { useMyGroupList } from "@/shared/hooks/useMyGroupList";
 import { IcSettings } from "@/shared/assets/icons";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 

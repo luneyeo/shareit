@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AUTH_MESSAGE } from "@/features/auth/constants/messages";
-import { useJoinGroup } from "@/features/dashboard/hooks/useJoinGroup";
+import { INVITE_MESSAGE } from "@/shared/constants/messages";
+import { useJoinGroup } from "@/shared/hooks/useJoinGroup";
 import { getSessionUserId } from "@/shared/api/auth/getSessionUserId";
 import { InvalidInviteCodeError } from "@/shared/api/group/joinGroup";
 import { toast } from "@/shared/ui/feedback";
@@ -49,8 +49,8 @@ export default function CtaBanner() {
         onError: (error) =>
           toast.error(
             error instanceof InvalidInviteCodeError
-              ? AUTH_MESSAGE.INVITE.JOIN.INVALID
-              : AUTH_MESSAGE.INVITE.JOIN.ERROR
+              ? INVITE_MESSAGE.JOIN.INVALID
+              : INVITE_MESSAGE.JOIN.ERROR
           ),
       }
     );

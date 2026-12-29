@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useMyGroupList } from "@/features/dashboard/hooks/useMyGroupList";
+import { useMyGroupList } from "@/shared/hooks/useMyGroupList";
 import {
   GROUP_FILTERS,
   type GroupFilter,
