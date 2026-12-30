@@ -8,7 +8,7 @@ import DashboardFab from "@/features/dashboard/ui/DashboardFab";
 import GroupDropdown from "@/features/dashboard/ui/group/GroupDropdown";
 import JoinErrorNotice from "@/features/dashboard/ui/group/JoinErrorNotice";
 import ProductList from "@/features/dashboard/ui/product/ProductList";
-import { useMyGroupList } from "@/features/dashboard/hooks/useMyGroupList";
+import { useMyGroupList } from "@/shared/hooks/useMyGroupList";
 import { IcSettings } from "@/shared/assets/icons";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 
@@ -18,7 +18,7 @@ import EmptyState from "@/shared/ui/empty-state/EmptyState";
  * 그룹 없음/첫 그룹 진입 분기는 DashboardIndexPage가 담당하고, 이 컴포넌트는 유효한 그룹 화면을 렌더한다.
  *
  * @example
- * import { DashboardPage } from '@/views/dashboard'
+ * import { DashboardPage } from '@/views/dashboard/DashboardPage'
  * export default DashboardPage
  */
 export function DashboardPage() {

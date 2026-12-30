@@ -11,7 +11,7 @@ import { signInWithKakao } from "@/shared/api/auth/oauth";
  * const { isPending, hasError, startKakaoAuth } = useKakaoAuth();
  * <button onClick={startKakaoAuth} disabled={isPending} />
  */
-export const useKakaoAuth = () => {
+export function useKakaoAuth() {
   const [isPending, setIsPending] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -28,4 +28,4 @@ export const useKakaoAuth = () => {
   };
 
   return { isPending, hasError, startKakaoAuth };
-};
+}

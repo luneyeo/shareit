@@ -1,10 +1,10 @@
 import { renderHook, act } from "@testing-library/react";
 import { useGroupFilter } from "@/features/mypage/group-list/hooks/useGroupFilter";
-import { useMyGroupList } from "@/features/dashboard/hooks/useMyGroupList";
+import { useMyGroupList } from "@/shared/hooks/useMyGroupList";
 import { GROUP_FILTERS } from "@/features/mypage/group-list/constants/groupFilters";
 import type { MyGroupSummary } from "@/shared/api/group/types";
 
-jest.mock("@/features/dashboard/hooks/useMyGroupList");
+jest.mock("@/shared/hooks/useMyGroupList");
 
 const mockUseMyGroupList = jest.mocked(useMyGroupList);
 

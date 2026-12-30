@@ -25,6 +25,8 @@ export function useLeaveGroup() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.groups.my(userId) });
+      // 나간 그룹의 상품은 더는 볼 수 없으므로 좋아요 목록에서도 빠지도록 함께 무효화한다.
+      queryClient.invalidateQueries({ queryKey: queryKeys.likes.list });
     },
   });
 }

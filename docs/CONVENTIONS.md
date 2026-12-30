@@ -1,0 +1,98 @@
+# CONVENTIONS
+
+AI 에이전트용 코드·보안·테스트 규칙. 어떤 장을 읽을지는 `AGENTS.md`를 따른다.
+
+## 1. 코드 공통
+
+적용: `src/**/*.{ts,tsx}`
+
+### TypeScript
+
+- `strict: true`를 전제로 쓴다. 타입 오류를 `// @ts-ignore`로 덮지 않는다.
+- 다른 슬라이스·레이어는 `@/` 절대 경로로 가져온다. 상대 경로(`./`, `../`)는 같은 컴포넌트 묶음 안에서만 쓴다.
+- 객체 모양은 `interface`로 정의한다. 유니온·인터섹션·유틸리티 타입 조합은 `type`으로 쓴다.
+- 타입만 가져올 때는 `import type` 또는 `import { type X }`로 쓴다.
+- `any`를 쓰지 않는다. 모르는 값은 `unknown`으로 받아 좁힌다.
+- 폼 입력은 zod 스키마로 검증하고, 폼 값 타입은 `z.infer`로 스키마에서 파생한다.
+- DB 행은 API 함수 안에서 snake_case 행 타입으로 받고, camelCase 도메인 타입으로 바꿔 돌려준다. 화면 코드에 snake_case 필드를 노출하지 않는다.
+
+### 네이밍
+
+| 대상             | 규칙                                                                                | 예                                      |
+| ---------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| 디렉토리         | kebab-case                                                                          | `product-detail/`                       |
+| 컴포넌트 파일    | PascalCase.tsx                                                                      | `ProductCard.tsx`                       |
+| 훅·유틸·API 파일 | camelCase.ts                                                                        | `useGroupProducts.ts`, `getMyGroups.ts` |
+| 에셋 파일        | kebab-case                                                                          | `ic-heart-filled.svg`                   |
+| 페이지 컴포넌트  | PascalCase + `Page`                                                                 | `ProductPage`, `DashboardIndexPage`     |
+| 훅               | `use` + camelCase                                                                   | `useToggleProductLike`                  |
+| DB 접근 함수     | `use` 없는 동사형                                                                   | `createGroup`, `getProductLiked`        |
+| 상수             | UPPER_SNAKE_CASE (`cva` 스타일 상수, `queryKeys`·`toast` 같은 객체 API는 camelCase) | `PRODUCT_MESSAGE`, `PRIVATE_ROUTES`     |
+| boolean          | `is`·`has` 등으로 시작                                                              | `isLiked`, `isPrivateRoute`             |
+| 이벤트 핸들러    | 정의는 `handle~`, props는 `on~`                                                     | `handleToggleLike`, `onToggleLike`      |
+
+### 함수 선언
+
+- 컴포넌트·훅·API 함수·유틸은 모두 함수 선언문으로 쓴다(`export function useGroupProducts()`, `export async function createGroup()`).
+  - 예외: zustand store처럼 함수가 돌려준 값을 담을 때(`export const useAuthStore = create(...)`), 컴포넌트 안의 이벤트 핸들러·콜백(`const handleSubmit = () => {}`)은 화살표 함수로 쓴다.
+  - export하지 않고 그 파일 안에서만 쓰는 보조 함수는 화살표 함수로 써도 된다(`const matchesRoute = (pathname, route) => ...`).
+- `features`·`shared/ui` 컴포넌트는 `export default function`으로 내보낸다.
+- `views`의 페이지는 named export(`export function ProductPage()`)로 쓰고, `app`의 `page.tsx`에서 가져와 default로 내보낸다.
+
+### import와 주석
+
+- 같은 모듈을 두 번 import하지 않는다.
+- 주석은 한국어로, 코드만 보고는 알 수 없는 **이유**를 쓴다.
+- 새로 만드는 컴포넌트·훅·API 함수 위에는 `/** ... */` TSDoc으로 역할과 맥락을 쓴다. 사용법이 바로 보이지 않으면 `@example`을 붙인다.
+- 특수 주석은 용도에 맞게 쓴다.
+
+| 태그           | 쓰는 때                               |
+| -------------- | ------------------------------------- |
+| `// TODO:`     | 나중에 구현할 미완성 작업             |
+| `// BUG:`      | 추적 중인 알려진 버그                 |
+| `// NOTE:`     | 동료가 알아야 할 설계 제약·특이사항   |
+| `// OPTIMIZE:` | 동작은 하지만 개선 여지가 있는 코드   |
+| `// INFO:`     | 외부 API 의존, 기획 변경 등 배경 지식 |
+
+### 포맷
+
+- 포맷은 Prettier 설정(`.prettierrc`)을 따른다. 직접 맞추지 말고 `pnpm format`을 실행한다.
+- 커밋하면 husky `pre-commit`이 lint-staged로 Prettier와 `eslint --fix`를 돌린다. 훅을 건너뛰지 않는다(`--no-verify` 금지).
+
+## 2. 화면
+
+적용: `src/**/*.tsx`, `src/features/**/hooks/**`
+
+- 기본은 서버 컴포넌트다. 상태·이벤트·브라우저 API·React Query 훅이 필요한 파일에만 `"use client"`를 붙인다.
+  - `app`의 `page.tsx`·`layout.tsx`에는 `"use client"`를 붙이지 않는다. 클라이언트 로직은 `views`·`features`로 내린다.
+  - Next.js가 클라이언트 컴포넌트를 요구하는 파일(`error.tsx`, `global-error.tsx`)에는 붙인다.
+- 서버 데이터는 React Query 훅으로 다룬다(위치와 `queryKeys` 규칙은 `docs/ARCHITECTURE.md` 3장). 클라이언트 전역 상태가 꼭 필요할 때만 `shared/store`에 zustand store를 만든다.
+- 스타일은 Tailwind CSS v4 유틸리티 클래스로만 쓴다. 인라인 `style`과 다른 CSS-in-JS를 쓰지 않는다.
+  - 조건부·병합 클래스는 `cn()`(`shared/utils/cn.ts`)을 쓴다.
+  - 크기·색 같은 변형(variant)이 있는 컴포넌트는 `cva`로 정의한다.
+- 색·글자·이미지, 컴포넌트와 알림 고르기, 문구, 접근성은 `docs/DESIGN.md`를 따른다.
+
+## 3. 서버와 보안
+
+적용: `src/app/api/**`, `src/proxy.ts`, `src/shared/lib/supabase/**`, `supabase/sql/**`, 환경 변수
+
+- 환경 변수 규칙은 `docs/DEVELOPMENT.md` 2장, 권한(RLS·RPC) 규칙은 `docs/ARCHITECTURE.md` 5장을 따른다.
+- `proxy.ts`의 `getClaims()` 호출과 쿠키 설정 사이에 다른 로직을 넣지 않는다. 세션 동기화가 깨질 수 있기 때문이다.
+- `console.log`를 남기지 않는다. 로그가 필요하면 `console.error`·`console.warn`만 쓴다.
+
+## 4. 테스트
+
+적용: `**/*.test.{ts,tsx}`, `jest.config.ts`, `jest.setup.ts`
+
+- Jest + React Testing Library(`next/jest`, `jsdom`)만 쓴다. 다른 테스트 러너를 설치하지 않는다.
+- 테스트 파일은 대상 옆에 `*.test.ts(x)`로 둔다.
+- 다음을 추가하거나 바꾸면 테스트를 함께 쓴다.
+  - 순수 유틸 함수
+  - 분기·상태 전이가 있는 훅(낙관적 업데이트, 필터 등)
+  - zod 스키마
+  - 응답에 따라 결과가 갈리는 API 함수
+  - 컴포넌트는 핵심 상호작용(입력 → 이동·토스트)만
+- 실제 Supabase나 네트워크를 부르지 않는다. `next/navigation`, `@/shared/lib/supabase/client`, `@/shared/api/*` 함수 등은 `jest.mock`으로 대체한다.
+- `describe`에는 대상 이름이나 상황을, `it`에는 기대 동작을 한국어 "~한다" 체로 쓴다.
+  - 예: `describe("useToggleProductLike")`, `describe("같은 상품에 요청이 겹칠 때")`, `it("prdName이 비면 PRD_NAME 에러를 낸다")`
+- 입력만 다른 경우는 `it.each`로 묶는다.

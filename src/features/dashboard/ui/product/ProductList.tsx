@@ -7,8 +7,8 @@ import LinkLoadingOverlay from "@/shared/ui/overlay/loading/LinkLoadingOverlay";
 import { useInfiniteScroll } from "@/shared/hooks/useInfiniteScroll";
 import { useDelayedLoading } from "@/shared/hooks/useDelayedLoading";
 import { useGroupProducts } from "@/features/dashboard/api/useGroupProducts";
-import ProductCard from "./ProductCard";
-import ProductListSkeleton from "./ProductListSkeleton";
+import ProductCard from "@/shared/ui/product-card/ProductCard";
+import ProductListSkeleton from "@/shared/ui/product-card/ProductListSkeleton";
 
 /**
  * 특정 그룹의 상품 목록 영역입니다.

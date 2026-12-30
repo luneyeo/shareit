@@ -1,91 +1,36 @@
-# CLAUDE.md
+# Shareit! (쉐어릿)
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+이 파일은 AI 코딩 에이전트가 알아야 할 프로젝트 범위를 정리합니다. 작업 규칙은 `AGENTS.md`에 있습니다.
 
 ---
 
-## 5. 코드 스타일 가이드
+## 1. 프로젝트 개요
 
-코드 작성 시 `docs/styleguide.md`를 참고한다.
+가까운 사람끼리 **비공개 그룹**을 만들어, 추천하고 싶은 상품을 등록하고 공유하는 모바일 웹 서비스입니다. 그룹마다 대시보드가 있고, 입장 코드로 다른 사람의 그룹에 참여합니다.
+
+### 현재 범위
+
+- **로그인**: 카카오 소셜 로그인
+- **그룹**: 그룹 만들기, 입장 코드로 입장하기, 그룹명 수정, 그룹 삭제(owner)·나가기(member), 그룹 상세 통계(멤버 수, 상품 수)
+- **대시보드**: 그룹의 상품 목록(무한 스크롤), 카테고리 탭으로 탐색
+- **상품**: 등록·수정·삭제, 여러 장 이미지 업로드(HEIC는 JPEG로 변환), 상세(이미지 캐러셀, 추천인, 코멘트·태그, 구매처)
+- **좋아요**: 상품 좋아요, 마이페이지의 좋아요한 상품 목록
+- **마이페이지**: 내 그룹 목록, 그룹 상세·관리, 좋아요 목록, 로그아웃
+- **랜딩**: 서비스 소개, 입장 코드를 입력하고 바로 시작하기
+- **데모**: 로그인 없이 고정 데이터로 대시보드·그룹 상세·상품 상세를 체험
+
+### 정해진 방향
+
+- **모바일 전용**: 최대 480px 폭으로만 만들고, 데스크톱에서도 같은 폭으로 가운데에 보여 준다. 데스크톱 레이아웃과 키보드 탐색은 만들지 않는다.
+- **비공개 그룹**: 그룹과 상품은 그룹 멤버만 본다. 공개 피드나 그룹 검색처럼 그룹 밖에 상품을 보여 주는 기능은 만들지 않는다. 검색 노출은 랜딩만 연다.
+- **로그인은 카카오만** 쓴다.
+
+> ⚠️ 위 범위에 없는 기능은 요청 없이 **미리 구현하지 않습니다.** 새 기능이 필요해 보이면 먼저 제안하고 확인을 받습니다.
 
 ---
 
-## 6. PR 메시지 작성
+## 2. 작업 규칙과 문서 안내
 
-PR 메시지 작성 요청 시 `.github/PULL_REQUEST_TEMPLATE.md`를 읽고 해당 템플릿 형식에 맞춰 작성한다.
+구조, 데이터, 인증, 기술 스택은 `docs/ARCHITECTURE.md`, 명령어·환경 변수·커밋·PR·브랜치 규칙은 `docs/DEVELOPMENT.md`, 디자인과 문구는 `docs/DESIGN.md`, 코드·보안·테스트 규칙은 `docs/CONVENTIONS.md`, 코드 리뷰 기준은 `docs/styleguide.md`에 있습니다. 테이블 스키마 등 설계 배경은 README에 링크된 GitHub Wiki에 있습니다. 작업 규칙과, 어떤 상황에 어떤 문서를 읽을지는 아래 파일을 따릅니다.
 
----
-
-## 7. 커밋 메시지 작성
-
-커밋 메시지 추천/작성 시 `타입: 메시지` 양식을 따른다. (예: `Feat: 메시지`, `Refactor: 메시지`)
-
-- 타입은 `Feat` `Fix` `Refactor` `Style` `Chore` `Docs` `Test` 등을 사용한다.
-- 타입 뒤에 콜론(`:`)과 공백을 두고, 메시지는 한글로 간결하게 작성한다.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+@AGENTS.md

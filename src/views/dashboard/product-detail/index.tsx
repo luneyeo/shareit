@@ -8,20 +8,20 @@ import ConfirmDialog from "@/shared/ui/dialog/ConfirmDialog";
 import { toast } from "@/shared/ui/feedback";
 import { useProductDetail } from "@/features/dashboard/product-detail/apis/useProductDetail";
 import { useDeleteProduct } from "@/features/dashboard/hooks/useDeleteProduct";
+import { useProductLiked } from "@/features/dashboard/hooks/useProductLiked";
+import { useToggleProductLike } from "@/features/dashboard/hooks/useToggleProductLike";
 import { PRODUCT_MESSAGE } from "@/features/dashboard/constants/messages";
-import ProductComment from "@/features/dashboard/product-detail/ui/ProductComment";
+import ProductDetailContent from "@/features/dashboard/product-detail/ui/ProductDetailContent";
 import ProductDetailSkeleton from "@/features/dashboard/product-detail/ui/ProductDetailSkeleton";
 import ProductDetailTopBar from "@/features/dashboard/product-detail/ui/ProductDetailTopBar";
-import ProductImage from "@/features/dashboard/product-detail/ui/ProductImage";
-import ProductInfo from "@/features/dashboard/product-detail/ui/ProductInfo";
-import ProductMeta from "@/features/dashboard/product-detail/ui/ProductMeta";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
+import { getPreviousInAppPathname } from "@/shared/utils/getPreviousInAppPathname";
 
 /**
  * 대시보드 내 개별 상품 상세 페이지 컴포넌트
  *
- * 상품 사진 · 브랜드/상품 정보 · 추천인/구매처 · 코멘트 영역을 쌓고,
- * 하단에 저장·좋아요 액션 푸터를 고정 배치합니다.
+ * 본문 레이아웃은 데모 상세와 공유하는 `ProductDetailContent`가 그리고,
+ * 이 페이지는 상품·좋아요 조회/저장과 수정·삭제 메뉴를 담당합니다.
  *
  * @example
  * import { ProductPage } from '@/views/dashboard/product-detail'
@@ -34,8 +34,22 @@ export function ProductPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const { data: product, isPending, isError, refetch } = useProductDetail(dashboardId, productId);
   const { mutateAsync: deleteProduct } = useDeleteProduct();
+  const { data: isLiked = false } = useProductLiked(productId);
+  const { mutate: toggleLike } = useToggleProductLike(productId);
 
-  const handleBack = () => router.replace(`/dashboard/${dashboardId}`);
+  const handleToggleLike = () => {
+    toggleLike(!isLiked, { onError: () => toast.error(PRODUCT_MESSAGE.LIKE.ERROR) });
+  };
+
+  // 대시보드·좋아요 목록 등 들어온 곳으로 돌아간다.
+  // 앱 안에 이전 기록이 없으면(새 탭·외부 링크로 진입, Navigation API 미지원) 그룹 대시보드로 보낸다.
+  const handleBack = () => {
+    if (getPreviousInAppPathname()) {
+      router.back();
+      return;
+    }
+    router.replace(`/dashboard/${dashboardId}`);
+  };
   const handleMore = () => setIsSheetOpen(true);
   const closeSheet = () => setIsSheetOpen(false);
 
@@ -55,7 +69,6 @@ export function ProductPage() {
     try {
       await deleteProduct(productId);
       toast.success(PRODUCT_MESSAGE.DELETE.SUCCESS);
-      // 삭제된 상품 상세엔 더 머물 수 없으므로 대시보드로 돌아간다.
       router.replace(`/dashboard/${dashboardId}`);
     } catch (error) {
       console.error(error);
@@ -63,14 +76,11 @@ export function ProductPage() {
     }
   };
 
-  return (
-    <main>
-      {/* 뒤로가기는 어떤 상태에서도 가능하되, 더보기(수정)는 상품이 있을 때만 노출한다. */}
-      <ProductDetailTopBar onBack={handleBack} onMore={product ? handleMore : undefined} />
+  const renderContent = () => {
+    if (isPending) return <ProductDetailSkeleton />;
 
-      {isPending ? (
-        <ProductDetailSkeleton />
-      ) : isError ? (
+    if (isError) {
+      return (
         <EmptyState
           type="error"
           message="상품을 불러오지 못했어요"
@@ -78,52 +88,53 @@ export function ProductPage() {
           className="min-h-dvh"
           onRetry={() => refetch()}
         />
-      ) : !product ? (
+      );
+    }
+
+    if (!product) {
+      return (
         <EmptyState
           type="notice"
           message="상품을 찾을 수 없어요"
           description="삭제되었거나 접근할 수 없는 상품이에요"
           className="min-h-dvh"
         />
-      ) : (
-        <>
-          <ProductImage imageUrl={product.imageUrl} prdName={product.prdName} />
+      );
+    }
 
-          <div className="flex flex-col gap-4 p-4.5">
-            <ProductInfo
-              brandName={product.brandName}
-              prdName={product.prdName}
-              price={product.price}
+    return (
+      <>
+        <ProductDetailContent product={product} isLiked={isLiked} onToggleLike={handleToggleLike} />
+        <ActionSheet isOpen={isSheetOpen} onClose={closeSheet} ariaLabel="상품 더보기 메뉴">
+          <ActionSheetItem onClick={handleEdit}>수정하기</ActionSheetItem>
+          <ActionSheetItem variant="destructive" onClick={handleDeleteClick}>
+            삭제하기
+          </ActionSheetItem>
+        </ActionSheet>
+
+        {isDeleteOpen && (
+          <OverlayPortal
+            ariaLabel="상품 삭제 확인"
+            onClose={handleDeleteCancel}
+            surfaceClassName="w-full max-w-xs"
+          >
+            <ConfirmDialog
+              message="정말 삭제하시겠어요?"
+              confirmText="삭제"
+              cancelText="취소"
+              onConfirm={handleDeleteConfirm}
+              onCancel={handleDeleteCancel}
             />
-            <hr className="border-gray-200" />
-            <ProductMeta recommender={product.recommender ?? "알 수 없음"} store={product.store} />
-            <hr className="border-gray-200" />
-            <ProductComment description={product.description} tag={product.tag} />
-          </div>
-          <ActionSheet isOpen={isSheetOpen} onClose={closeSheet} ariaLabel="상품 더보기 메뉴">
-            <ActionSheetItem onClick={handleEdit}>수정하기</ActionSheetItem>
-            <ActionSheetItem variant="destructive" onClick={handleDeleteClick}>
-              삭제하기
-            </ActionSheetItem>
-          </ActionSheet>
+          </OverlayPortal>
+        )}
+      </>
+    );
+  };
 
-          {isDeleteOpen && (
-            <OverlayPortal
-              ariaLabel="상품 삭제 확인"
-              onClose={handleDeleteCancel}
-              surfaceClassName="w-full max-w-xs"
-            >
-              <ConfirmDialog
-                message="정말 삭제하시겠어요?"
-                confirmText="삭제"
-                cancelText="취소"
-                onConfirm={handleDeleteConfirm}
-                onCancel={handleDeleteCancel}
-              />
-            </OverlayPortal>
-          )}
-        </>
-      )}
+  return (
+    <main>
+      <ProductDetailTopBar onBack={handleBack} onMore={product ? handleMore : undefined} />
+      {renderContent()}
     </main>
   );
 }

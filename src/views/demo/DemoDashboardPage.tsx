@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { IcChevronDown, IcSettings } from "@/shared/assets/icons";
 import { DropdownProvider, DropdownTrigger, DropdownSelectMenu } from "@/shared/ui/dropdown";
 import CategoryTabs from "@/features/dashboard/ui/CategoryTabs";
-import ProductCard from "@/features/dashboard/ui/product/ProductCard";
+import ProductCard from "@/shared/ui/product-card/ProductCard";
 import EmptyState from "@/shared/ui/empty-state/EmptyState";
 import { DEMO_GROUPS, DEMO_PRODUCTS } from "@/shared/mock/demoData";
 import { toast } from "@/shared/ui/feedback";
