@@ -8,8 +8,8 @@ import { IMAGE_ACCEPT } from "@/shared/utils/imageFile";
 import { toast } from "@/shared/ui/feedback";
 import FieldError from "@/shared/ui/form/FieldError";
 import Label from "@/shared/ui/label/Label";
-import type { ProductFormValues } from "../../schema";
-import { useImagePreview } from "../../hooks/useImagePreview";
+import type { ProductFormValues } from "@/features/dashboard/product-form/common/schema";
+import { useImagePreview } from "@/features/dashboard/product-form/common/hooks/useImagePreview";
 
 type ProductImageFieldProps = {
   control: Control<ProductFormValues>;
