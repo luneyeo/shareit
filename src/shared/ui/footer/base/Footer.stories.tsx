@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import Button from "../../button/Button";
+import Button from "@/shared/ui/button/Button";
 import FooterBase from "./FooterBase";
 import ActionFooter from "../action/ActionFooter";
 
