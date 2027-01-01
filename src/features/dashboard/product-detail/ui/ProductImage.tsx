@@ -38,7 +38,7 @@ export default function ProductImage({ imageUrl, prdName }: ProductImageProps) {
 
   return (
     <div className="relative h-90 w-full overflow-hidden bg-gray-200">
-      <div className="absolute top-0 left-0 z-10 h-15 w-full bg-linear-to-b from-black/10 to-transparent" />
+      <div className="absolute top-0 left-0 z-dropdown h-15 w-full bg-linear-to-b from-black/10 to-transparent" />
 
       {images.length > 0 ? (
         <>
@@ -62,7 +62,7 @@ export default function ProductImage({ imageUrl, prdName }: ProductImageProps) {
           {images.length > 1 && (
             <div
               aria-hidden
-              className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5"
+              className="absolute bottom-4 left-1/2 z-dropdown flex -translate-x-1/2 gap-1.5"
             >
               {images.map((src, index) => (
                 <span

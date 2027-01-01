@@ -46,16 +46,16 @@ export default function Banner({ status, children, onClose, className }: BannerP
         className
       )}
     >
-      <span aria-hidden className="flex-none text-[14px] font-extrabold">
+      <span aria-hidden className="flex-none typo-14-bold">
         {FEEDBACK_SYMBOL[status]}
       </span>
-      <p className="flex-1 text-[13.5px] font-semibold leading-[1.45] text-pretty">{children}</p>
+      <p className="flex-1 typo-13-semibold text-pretty">{children}</p>
       {onClose && (
         <button
           type="button"
           onClick={onClose}
           aria-label="닫기"
-          className={cn("flex-none text-[14px] leading-none", bannerStyle[status].close)}
+          className={cn("flex-none typo-14-medium leading-none", bannerStyle[status].close)}
         >
           ✕
         </button>
