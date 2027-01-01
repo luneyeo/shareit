@@ -2,7 +2,7 @@
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { getQueryClient } from "../utils/queryClient";
+import { getQueryClient } from "@/shared/utils/queryClient";
 
 /**
  * 앱 전역에 TanStack Query 컨텍스트를 제공한다.

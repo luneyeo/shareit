@@ -2,8 +2,8 @@
 
 import FormInput from "@/shared/ui/form/FormInput";
 import FormTextarea from "@/shared/ui/form/FormTextarea";
-import type { ProductFormValues } from "../schema";
-import { useProductForm } from "../hooks/useProductForm";
+import type { ProductFormValues } from "@/features/dashboard/product-form/common/schema";
+import { useProductForm } from "@/features/dashboard/product-form/common/hooks/useProductForm";
 import ProductCategoryField from "./fields/ProductCategoryField";
 import ProductImageField from "./fields/ProductImageField";
 import ProductTagsField from "./fields/ProductTagsField";
