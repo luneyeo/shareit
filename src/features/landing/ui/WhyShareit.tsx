@@ -41,7 +41,7 @@ export default function WhyShareit() {
           <li key={feature.title} className="flex items-start gap-3 px-4 py-6">
             <span
               aria-hidden
-              className={`flex h-11.5 w-11.5 shrink-0 items-center justify-center rounded-xl text-xl ${feature.iconClassName}`}
+              className={`flex h-11.5 w-11.5 shrink-0 items-center justify-center rounded-xl typo-20-medium ${feature.iconClassName}`}
             >
               {feature.emoji}
             </span>
